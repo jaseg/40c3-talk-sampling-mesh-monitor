@@ -1,147 +1,35 @@
 # Monitoring Security Meshes with Time Domain Reflectometry
 
-## What's a Security Mesh?
+## 30 minutes
 
-* Security Meshes are circuits covering an area that are used to detect drilling or cutting through that area
-* In the rest of this talk, we'll call them Tamper-Sensing Mesh (TSM)
+* 30 minutes is what David G. Boak from the US NSA said in 1981 the best secure enclosures could withstand a covert
+  attacker.
+* If the NSA can't do better, let's not kid ourselves - we won't either.
+* If we can't prevent access to a computer, we can at least penalize it.
+* The priority isn't intrusion prevention anymore, it's intrusion detection.
 
-### Who Came Up With Them?
+## Intrusion detection
 
-* The earliest use I found was for protecting bank vault walls in the 1800s
-* Other uses include nuclear bombs, and (commonly!) card payment terminals
-
-### The Ashen Project
-
-* Ashen is a software stack for open-source HSMs
-* Tamper monitoring microcontroller firmware
-* Linux kernel driver
-* Fast erase on alarm
-* Secret key handling through TPM
-* Secure heartbeat link
-
-### Yanartas Hardware Roadmap
-
-* Now: TDR mesh sensing proto
-* Now: Pi CM5 carrier
-* Next up: Environmental sensor proto
-* Then: System integration w/ mech design
-* Future: IHSM integration
-
-## Time Domain Reflectowhat Exactly?
-
-### Making Fast Edges
-
-### Equivalent-Time Sampling
-
-* Instead of sampling in real time, sample a little bit of each waveform, then re-assemble
-* Sample a single point, move when you're sampling
-* Used by old scopes, rare today
-
+* To discourage attacks, we're looking for electronic tamper sensors.
+* This search, it turns out, is almost as old as electronics itself.
 > [!NOTE]
-> illustration: waveform diagram with sampling points
+> illustration from old patent on vault alarm using tamper wires in walls
+* There are patents from the 18FIXMEs for bank vaults with wires in their walls that break when someone uses a pickaxe
+  on them 
 
+## Intrusion attempts
+
+* This tech has changed surprisingly little since the invention of electricity
 > [!NOTE]
-> illustration: old tek scope
+> screenshot of news article on German Sparkasse bank vault raid
+* Here's an example from 202FIXME where someone might have needed one of XYZ (inventor)'s wires (replace with pat.
+  title).
 
-### Sampling on the Cheap
+## Recent History
 
-* We have fast edges, let's make fast pulses
-    * Clipline
-* Use four-diode sampling gate
-    * RF schottkies are cheap
-    * BAT15-04W integrates two in a convenient package
-
+* The tech (barely) evolved throughout the 20th century
 > [!NOTE]
-> illustration: sampling gate schematic
+> screenshot of 1950ies era printed circuit mesh patent
 
-> [!NOTE]
-> illustration: BAT15-04W photo
-
-## Make your own!
-
-* What you'll need:
-    * A mesh
-    * A monitoring circuit
-    * A continuous power supply
-    * A chonky microcontroller
-
-### Designing meshes
-
-* You can design your own mesh.
-* First, decide manufacturing process and material
-* Then 3D shape and size needed
-* Then structure size and electrical layout
-* Then mesh trace layout approach
-* Don't forget to account for cabling to the outside world!
-
-> [!NOTE]
-> illustration: mesh survey paper photos
-
-### Segmenting Meshes
-
-* TDR pulses are very high bandwidth and resolve a lot of detail about a mesh
-* Dielectric absorption and ohmic losses due to skin effect limit the reach of high-frequency components to a few meters
-  of mesh trace
-* Splitting a mesh into smaller segments becomes necessary to cover large areas while maintaining good TDR fidelity
-
-> [!NOTE]
-> illustration: ypb segment plot on rectangular mesh
-
-### Ortholinear Meshes with Kimesh
-
-* A simple mesh layout algorithm: Overlay area with grid, build mesh from tiles using random depth first walk.
-* Covers arbitrary shapes
-* Handles any number of traces
-* Now in a Kicad near you!
-* Side note: Also good for PCB heaters ;)
-
-> [!NOTE]
-> illustration: layout algorithm steps
-
-> [!NOTE]
-> illustration: layout output detail crop
-
-### Dealing with Corners and Edges
-
-* Even with perfect alignment, manufacturing tolerances mean you can't put the mesh right up the board edge
-* Then, how do you build a mesh to cover a 3D shape?
-* Two ways: Avoid corners (i.e. bend), or overlap meshes at corners
-* Easy with FPC, harder with PCB
-* shout-out inertial HSM approach for rigid PCBs
-
-> [!NOTE]
-> illustration: mesh survey paper photos
-
-### yanartas-pillowbox 
-
-* yanartas-pillowbox is a design for an edge-protected mesh enclosure made from a single FPC
-* There's an option to use two identical, smaller FPCs instead of one large one to save cost
-* There's a (slopcoded, beware!) design tool
-* Or you can draw your own, it's not that difficult. Just make paper mockups!
-
-> [!NOTE]
-> illustration: pillowbox prototype photo
-
-### Isotropic Meshes with YPG
-
-* Observation: Kimesh ortho doesn't reach edges very well
-* Error up to one grid cell, average 0.5 cells
-* Solution: Use simulated annealing to make mesh cells conform to outlines better
-* Based on https://inria.hal.science/hal-03185200/file/ClosedSpaceFillingCurve.pdf
-* Integrated into yanartas-pillowbox tool
-* Keeps mesh from crossing fold lines
-
-> [!NOTE]
-> illustration: pillowbox detail photo
-
-## Outlook
-
-* Sensing hardware is WIP right now
-* Have a look at ashen for secure monitoring firmware
-* rpi CM5 enclosure based on yanartas-pillowbox WIP
-* Crowdfunding run spring 2027
-
-## Concat Information
-
-* ashen@jaseg.de
-
+> ![from: Ashton Carter et al., eds. Managing Nuclear Operations. Washington, D.C: Brookings Institution, 1987. 751 pp.
+ISBN: 978-0-8157-1313-5.](pal-membrane.svg)
