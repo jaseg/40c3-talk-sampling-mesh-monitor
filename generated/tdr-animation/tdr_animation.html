@@ -435,9 +435,8 @@ function draw() {
   const tTrigEmit = T_TRIG, tStrobeEmit = tau;
   const tgGlow = Math.max(g(t - tTrigEmit, 0.12), g(t - tStrobeEmit, 0.12));
   box(TG, "timing generator", "", { col: COL.trig, a: tgGlow });
-  label("trigger", 106, (PG.y + PG.h + TG.y) / 2);
-  label("trigger", 106, (TG.y + TG.h + SPG.y) / 2);
-  label("strobe", SPG.x + SPG.w + 6, SG.y + SG.h / 2 - 12);
+  label("stimulus", 106, (PG.y + PG.h + TG.y) / 2);
+  label("strobe", 106, (TG.y + TG.h + SPG.y) / 2);
   box(SPG, "pulse generator", "", { col: COL.strobe, a: g(t - tau - strobe.em.spgIn / PX_PER_NS, 0.12) });
   const pgGlow = g(t - T_LAUNCH, 0.12);
   box(PG, "pulse generator", "", { col: COL.stim, a: pgGlow });
