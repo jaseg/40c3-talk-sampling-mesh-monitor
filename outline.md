@@ -19,6 +19,8 @@
     * secrets erased
     * dye spread over paper contents
     * energetic materials
+> ![from: Ashton Carter et al., eds. Managing Nuclear Operations. Washington, D.C: Brookings Institution, 1987. 751 pp.
+ISBN: 978-0-8157-1313-5.](pal-membrane.svg)
 
 ### Tamper sensor designs
 * Tamper sensors, it turns out, are almost as old as electronics itself.
@@ -64,13 +66,67 @@ An 1866 patent already introduces the meandering trace layout used in today's se
 > [!NOTE]
 > FIXME: pic of 1800s galvanometer AND pic of modern mesh, maybe IBM?
 
-## Time-Domain Reflectometry
+### Temperature Coefficieent
+
+* Sensing resistance only provides a *blurry* view of mesh state
+* Temperature stability is the limiting factor
+    * Resistance increases by 3990 ppm / K when heating the whole mesh
+    * 10 ppm / K when heating a 5 x 5 mm area
+
+> [!NOTE]
+> Add illustration of trace pattern with hole
+
+### The Limits of Resistance Monitoring
+
+* A mesh of 100 x 100 mm ^ 2 using a 150 µm traces has ~32 m of trace, at 1oz Cu that's ~110 Ω.
+* Drilling a 300 µm hole here causes only a 0.65 mΩ change (6 ppm!)
+    * That's the same as a 1.5 mK temperature change
+    * Impossible to detect
+* Even using two layers, a 200 um hole only adds ~1.1 mΩ (10 ppm, 2.5 mK)
+
+> [!NOTE]
+> Add illustration of trace pattern with hole
 
 ### Time-Domain Sensing
 
-* 
+* The solution to limited resistance resolution and temperature drift is to use time-domain sensing
+* Idea: Send RF signal into the mesh, get information about its impedance across time
+* Can resolve defects spatially
+* But how?
 
-###
+## Time-Domain Reflectometry
 
-> ![from: Ashton Carter et al., eds. Managing Nuclear Operations. Washington, D.C: Brookings Institution, 1987. 751 pp.
-ISBN: 978-0-8157-1313-5.](pal-membrane.svg)
+### Time-Domain Reflectomery
+
+* Time-Domain Reflectometry (TDR) measures impedance along a trace's length
+* Very fast pulse sent into trace, echoes coming out *the same end* recorded over time
+* Partial reflections at impedance discontinuities
+* Arrival time of the reflection at the start indicates distance along trace
+
+### Time-Domain Reflectometry
+
+> [!NOTE]
+> Illustration of TDR
+
+### How to Build a TDR
+
+* A TDR consists of:
+    * Fast edge gen
+    * Coupler
+    * Sampler
+    * Adjustable phase timing generator
+* Let's explore these components!
+
+> [!NOTE]
+> Block diagram
+
+### Making fast edges
+
+### Generating Timing
+
+### Coupling Signals
+
+### Fast Sampling: Making Pulses from Edges
+
+### Fast Sampling Gates
+
