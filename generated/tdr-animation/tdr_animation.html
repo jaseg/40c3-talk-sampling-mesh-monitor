@@ -25,11 +25,9 @@
   <div id="controls">
     <button id="play">Pause</button>
     <button id="restart">Restart</button>
-    <label>Speed <input id="speed" type="range" min="-3" max="6" step="1" value="0"><span id="speedv">1×</span></label>
-    <label><input id="auto" type="checkbox" checked> Auto fast-forward after 2 cycles</label>
-    <label>Samples / sweep <input id="npts" type="range" min="50" max="600" step="10" value="450"><span id="nptsv">450</span></label>
-    <label><input id="ideal" type="checkbox"> Show ideal waveform</label>
-    <span class="hint">Keys: space = pause, r = restart, ←/→ = speed</span>
+    <label>Speed <input id="speed" type="range" min="-3" max="10" step="1" value="0"><span id="speedv">1×</span></label>
+    <button id="speed1">1×</button>
+    <span class="hint">Keys: space = pause, r = restart, ←/→ = speed, 1 = 1× speed</span>
   </div>
 </div>
 <script>
@@ -123,7 +121,7 @@ const NODE = { x: 322, y: 150 };                        // coupler junction
 const ROW0 = 150, PITCH = 35, NROWS = 9;                // serpentine rows
 const XL = 482, XR = 858;                               // serpentine turn centres
 const TERM = { x: 955, y: ROW0 + (NROWS - 1) * PITCH }; // termination top
-const PLOT = { x: 70, y: 556, w: 1090, h: 170 };
+const PLOT = { x: 70, y: 556, w: 1090, h: 150 };
 
 // Main signal path: pulse generator -> D1 -> node -> mesh -> termination
 const main = path(PG.x + PG.w, NODE.y).L(NODE.x, NODE.y).mark("node").L(BOARD.x, ROW0).mark("meshIn");
@@ -137,14 +135,34 @@ for (let i = 0; i < NROWS; i++) {
   }
 }
 main.done();
-const HOLE = { x: 676, y: ROW0 + 4 * PITCH + 9, r: 8.5 };  // drill hole biting into row 4
+const DEF = { x: 720, y: ROW0 + 4 * PITCH };            // eroded section on row 4
+const TRACE_W = 7;
+// Jagged notch profile: u along the trace (-1..1), d = fraction of trace width eaten away
+const NOTCH = [[-1, 0], [-0.86, 0.12], [-0.74, 0.07], [-0.6, 0.33], [-0.47, 0.24], [-0.33, 0.52], [-0.2, 0.41],
+  [-0.06, 0.66], [0.07, 0.5], [0.2, 0.62], [0.33, 0.38], [0.46, 0.47], [0.6, 0.2], [0.73, 0.27], [0.87, 0.06], [1, 0]];
+const NOTCH_HALF = 14;                                     // px along the trace
+const ZOOM_SRC = { x: DEF.x - 22, y: DEF.y - 13, w: 44, h: 26 };
+const ZOOM_DST = { x: 978, y: 212, w: 200, h: 118 };
+// Draw a straight piece of trace with the notch in world coordinates (used on the board and in the zoom view)
+function drawNotch(c) {
+  const edge = DEF.y + TRACE_W / 2;
+  c.beginPath(); c.moveTo(DEF.x - NOTCH_HALF, edge + 3);
+  for (const [u, d] of NOTCH) c.lineTo(DEF.x + u * NOTCH_HALF, edge - d * TRACE_W);
+  c.lineTo(DEF.x + NOTCH_HALF, edge + 3); c.closePath();
+  c.fillStyle = COL.board; c.fill();
+  c.beginPath();
+  NOTCH.forEach(([u, d], i) => { const x = DEF.x + u * NOTCH_HALF, y = edge - d * TRACE_W; i ? c.lineTo(x, y) : c.moveTo(x, y); });
+  c.strokeStyle = "#6b4520"; c.lineWidth = 0.8; c.lineJoin = "miter"; c.stroke();
+}
 
 // Sampler branch: node -> D2 -> sampling gate
 const samp = path(NODE.x, NODE.y).L(NODE.x, SG.y).done();
 // Trigger: timing generator -> pulse generator
 const trig = path(100, TG.y + TG.h).L(100, PG.y).done();
 // Strobe: timing generator -> around the left -> sampling gate
-const strobe = path(TG.x, TG.y + TG.h / 2).L(14, TG.y + TG.h / 2).L(14, SG.y + SG.h / 2).L(SG.x, SG.y + SG.h / 2).done();
+const SPG = { x: 62, y: SG.y + SG.h / 2 - 30, w: 140, h: 60 };  // pulse generator for the strobe
+const strobe = path(TG.x, TG.y + TG.h / 2).L(14, TG.y + TG.h / 2).L(14, SG.y + SG.h / 2)
+  .L(SPG.x, SG.y + SG.h / 2).mark("spgIn").L(SPG.x + SPG.w, SG.y + SG.h / 2).mark("spgOut").L(SG.x, SG.y + SG.h / 2).done();
 // Sampling gate output -> plot
 const outW = path(SG.x + SG.w / 2, SG.y + SG.h).L(SG.x + SG.w / 2, PLOT.y - 30).done();
 
@@ -159,7 +177,7 @@ const G_END = 0.85;              // reflection coefficient at the (mismatched) t
 const T_AFTER_HOLE = 1 - G_HOLE * 0.5;
 
 const uN = main.marks.node, uE = main.marks.end;
-const uH = main.closest(HOLE.x, ROW0 + 4 * PITCH);
+const uH = main.closest(DEF.x, DEF.y);
 const Ws = samp.len, Ls = strobe.len, Lt = trig.len;
 
 // Timing (ns). Trigger is emitted with a fixed offset so that every strobe
@@ -211,21 +229,17 @@ const strobeArrival = (tau) => tau + Ls / PX_PER_NS;
 // ---------------------------------------------------------------------------
 let simT = 0;               // ns since start
 let playing = true;
-let nPts = 450;
+const nPts = 450;
 let samples = [];           // current sweep: {tau, v}
 let prevSweep = [];         // previous sweep for ghosting
 let lastHold = 0;           // sampling gate hold value
 let lastStrobeT = -1e9;     // sim time of last strobe arrival
-const NS_PER_SEC = 6;       // at 1x speed: 4 ns of sim time per real second
+const NS_PER_SEC = 2.5;     // at 1x speed: 2.5 ns of sim time per real second
 let userSpeedExp = 0;
 
 const cycleOf = (t) => Math.floor(t / PERIOD);
 function speedFactor() {
-  const base = Math.pow(2, userSpeedExp);
-  const auto = document.getElementById("auto").checked;
-  const c = cycleOf(simT);
-  if (!auto || c < 2) return base;
-  return base * Math.min(240, Math.pow(2, (c - 1) * 1.3));
+  return Math.pow(2, userSpeedExp);
 }
 
 function sampleIndex(cycle) { return cycle % nPts; }
@@ -331,9 +345,8 @@ function buildBoardLayer(scale) {
   for (let s = Math.ceil(main.marks.meshIn); s <= main.marks.meshOut; s++) b.lineTo(main.X[s], main.Y[s]);
   b.strokeStyle = "#5a3a1c"; b.lineWidth = 10; b.stroke();
   b.strokeStyle = COL.copper; b.lineWidth = 7; b.stroke();
-  // drilled hole that bites into the trace but does not sever it
-  b.beginPath(); b.arc(HOLE.x, HOLE.y, HOLE.r + 1.5, 0, 2 * Math.PI); b.fillStyle = "#8f8466"; b.fill(); // exposed laminate ring
-  b.beginPath(); b.arc(HOLE.x, HOLE.y, HOLE.r, 0, 2 * Math.PI); b.fillStyle = "#06080a"; b.fill();
+  // eroded section with a jagged notch in one side; the trace is narrowed, not cut
+  drawNotch(b);
   boardLayer = c;
 }
 
@@ -391,7 +404,9 @@ function draw() {
   const tgGlow = Math.max(g(t - tTrigEmit, 0.12), g(t - tStrobeEmit, 0.12));
   box(TG, "timing generator", "", { col: COL.trig, a: tgGlow });
   label("trigger", 106, TG.y + TG.h + 14);
-  label("strobe", 40, SG.y + SG.h / 2 - 12);
+  label("trigger", 20, 250);
+  label("strobe", SPG.x + SPG.w + 6, SG.y + SG.h / 2 - 12);
+  box(SPG, "pulse generator", "", { col: COL.strobe, a: g(t - tau - strobe.marks.spgIn / PX_PER_NS, 0.12) });
   const pgGlow = g(t - T_LAUNCH, 0.12);
   box(PG, "pulse generator", "", { col: COL.stim, a: pgGlow });
 
@@ -410,7 +425,8 @@ function draw() {
     // trigger pulse
     drawPulse(trig, { c: (t - T_TRIG) * PX_PER_NS, a: 0.7, lo: 0, hi: Lt, col: COL.trig }, STROBE_SIGMA, 10);
     // strobe pulse
-    drawPulse(strobe, { c: (t - tau) * PX_PER_NS, a: 0.75, lo: 0, hi: Ls, col: COL.strobe }, STROBE_SIGMA, 10);
+    drawPulse(strobe, { c: (t - tau) * PX_PER_NS, a: 0.7, lo: 0, hi: strobe.marks.spgIn, col: COL.trig }, STROBE_SIGMA, 10);
+    drawPulse(strobe, { c: (t - tau) * PX_PER_NS, a: 0.75, lo: strobe.marks.spgOut, hi: Ls, col: COL.strobe }, STROBE_SIGMA, 10);
     // stimulus and reflections on the main line / mesh
     for (const comp of mainComponents(t)) drawPulse(main, comp, SIGMA, 12);
     // what the coupler hands to the sampling gate
@@ -429,7 +445,7 @@ function draw() {
   const D = (t - T_LAUNCH) * PX_PER_NS;
   const hf = g(D - uH, SIGMA * 1.4);
   if (hf > 0.02) {
-    ctx.beginPath(); ctx.arc(HOLE.x, HOLE.y - 3, 14 + 10 * (1 - hf), 0, 2 * Math.PI);
+    ctx.beginPath(); ctx.arc(DEF.x, DEF.y, 14 + 10 * (1 - hf), 0, 2 * Math.PI);
     ctx.strokeStyle = `rgba(${COL.refl},${hf})`; ctx.lineWidth = 2; ctx.stroke();
   }
   // flash at the end
@@ -441,9 +457,6 @@ function draw() {
 
   // mesh labels
   label("mesh", BOARD.x + 8, BOARD.y - 14, { col: COL.text, font: "600 15px sans-serif" });
-  label("damaged trace", HOLE.x + 16, HOLE.y + 18, { col: "#e9d9a8" });
-  ctx.strokeStyle = "#e9d9a8"; ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(HOLE.x + 14, HOLE.y + 14); ctx.lineTo(HOLE.x + 7, HOLE.y + 7); ctx.stroke();
 
   // sampling gate hold value + output
   const holdA = Math.max(0.15, Math.min(1, Math.abs(lastHold)));
@@ -461,26 +474,35 @@ function draw() {
 
   drawInset();
   drawPlot(tau, t);
-  drawStatus(t, tau);
   drawLegend();
 }
 
-// Magnified view of the damaged trace
+// Magnified view of the eroded trace section, with zoom lines to the real spot
 function drawInset() {
-  const cx = 130, cy = 478, R = 52;
+  const S = ZOOM_SRC, Dd = ZOOM_DST, k = Dd.w / S.w;
+  const ZC = "rgba(233,217,168,0.75)";
+  // zoom lines from the source rectangle to the magnified view
+  ctx.strokeStyle = "rgba(233,217,168,0.45)"; ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(S.x + S.w, S.y); ctx.lineTo(Dd.x, Dd.y);
+  ctx.moveTo(S.x + S.w, S.y + S.h); ctx.lineTo(Dd.x, Dd.y + Dd.h);
+  ctx.stroke();
+  ctx.strokeStyle = ZC; ctx.strokeRect(S.x, S.y, S.w, S.h);
+  // magnified content: same drawing, scaled
   ctx.save();
-  ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI); ctx.fillStyle = COL.board; ctx.fill();
-  ctx.clip();
-  ctx.fillStyle = COL.copper; ctx.fillRect(cx - R, cy - 12, 2 * R, 24);       // trace, 24 px wide here
-  ctx.beginPath(); ctx.arc(cx + 4, cy + 26, 24, 0, 2 * Math.PI); ctx.fillStyle = "#8f8466"; ctx.fill();
-  ctx.beginPath(); ctx.arc(cx + 4, cy + 26, 21, 0, 2 * Math.PI); ctx.fillStyle = "#06080a"; ctx.fill();
+  ctx.beginPath(); ctx.rect(Dd.x, Dd.y, Dd.w, Dd.h); ctx.clip();
+  ctx.translate(Dd.x, Dd.y); ctx.scale(k, k); ctx.translate(-S.x, -S.y);
+  ctx.fillStyle = COL.board; ctx.fillRect(S.x, S.y, S.w, S.h);
+  ctx.lineCap = "butt";
+  ctx.beginPath(); ctx.moveTo(S.x - 1, DEF.y); ctx.lineTo(S.x + S.w + 1, DEF.y);
+  ctx.strokeStyle = "#5a3a1c"; ctx.lineWidth = 10; ctx.stroke();
+  ctx.strokeStyle = COL.copper; ctx.lineWidth = TRACE_W; ctx.stroke();
+  drawNotch(ctx);
   ctx.restore();
-  ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI); ctx.strokeStyle = "#e9d9a8"; ctx.lineWidth = 1.5; ctx.stroke();
-  label("damaged trace (magnified):", cx + R + 10, cy - 14, { col: "#e9d9a8" });
-  label("drill hole narrows the trace", cx + R + 10, cy + 2);
-  label("but does not cut it", cx + R + 10, cy + 17);
-  // small loupe ring around the real hole
-  ctx.beginPath(); ctx.arc(HOLE.x, HOLE.y - 4, 15, 0, 2 * Math.PI); ctx.strokeStyle = "rgba(233,217,168,0.6)"; ctx.lineWidth = 1; ctx.stroke();
+  ctx.strokeStyle = ZC; ctx.lineWidth = 1.5; ctx.strokeRect(Dd.x, Dd.y, Dd.w, Dd.h);
+  label("eroded trace (magnified)", Dd.x, Dd.y - 12, { col: "#e9d9a8", font: "600 13px sans-serif" });
+  label("jagged notch narrows the trace", Dd.x, Dd.y + Dd.h + 16);
+  label("but does not cut it", Dd.x, Dd.y + Dd.h + 32);
 }
 
 function drawPlot(tau, t) {
@@ -495,16 +517,6 @@ function drawPlot(tau, t) {
   label("strobe delay τ  →", P.x + P.w, P.y + P.h + 14, { align: "right" });
   label("V", P.x - 14, P.y + 10, { align: "center" });
 
-  // ideal waveform
-  if (document.getElementById("ideal").checked) {
-    ctx.beginPath();
-    for (let i = 0; i <= 400; i++) {
-      const x = TAU_MIN + (TAU_MAX - TAU_MIN) * i / 400;
-      const v = vGate(strobeArrival(x));
-      i ? ctx.lineTo(X(x), Y(v)) : ctx.moveTo(X(x), Y(v));
-    }
-    ctx.strokeStyle = "rgba(255,255,255,0.22)"; ctx.lineWidth = 1.5; ctx.stroke();
-  }
   // previous sweep, faded
   const line = (arr, col, w) => {
     if (arr.length < 2) return;
@@ -524,7 +536,7 @@ function drawPlot(tau, t) {
   // feature annotations, revealed once the sweep has passed them
   const feats = [
     { tau: T_LAUNCH + tGateInc - Ls / PX_PER_NS, v: 1, t: "stimulus (direct)", col: COL.stim },
-    { tau: T_LAUNCH + (2 * uH - uN + Ws) / PX_PER_NS - Ls / PX_PER_NS, v: G_HOLE, t: "reflection at hole", col: COL.refl },
+    { tau: T_LAUNCH + (2 * uH - uN + Ws) / PX_PER_NS - Ls / PX_PER_NS, v: G_HOLE, t: "reflection at damaged trace", col: COL.refl },
     { tau: T_LAUNCH + tGateEnd - Ls / PX_PER_NS, v: G_END * T_AFTER_HOLE, t: "reflection at end", col: COL.refl },
   ];
   const reached = samples.length ? samples[samples.length - 1].tau : -1e9;
@@ -543,40 +555,16 @@ function drawPlot(tau, t) {
   }
 }
 
-function drawStatus(t, tau) {
-  const D = (t - T_LAUNCH) * PX_PER_NS;
-  const tArr = strobeArrival(tau);
-  const steps = [
-    { on: t >= T_TRIG - 0.05 && t < T_LAUNCH + 0.1, txt: "Timing generator fires trigger" },
-    { on: D > -SIGMA && D < uN + 2 * SIGMA, txt: "Pulse generator launches stimulus" },
-    { on: D > uN && D < uE + SIGMA, txt: "Stimulus travels along mesh trace" },
-    { on: D > uH - SIGMA && D < 2 * uH - uN + Ws + SIGMA, txt: "Hole → small partial reflection" },
-    { on: D > uE - SIGMA && D < 2 * uE - uN + Ws + SIGMA, txt: "Mesh end → large reflection" },
-    { on: Math.abs(t - tArr) < 0.35, txt: "Strobe opens gate: one sample" },
-  ];
-  const x = 985, y0 = 22;
-  label("this repetition", x, y0, { col: COL.text, font: "600 14px sans-serif" });
-  steps.forEach((s, i) => {
-    const y = y0 + 22 + i * 19;
-    ctx.beginPath(); ctx.arc(x + 5, y, 4, 0, 2 * Math.PI);
-    ctx.fillStyle = s.on ? "#ffffff" : "#33404c"; ctx.fill();
-    label(s.txt, x + 16, y, { col: s.on ? COL.text : "#56626e", font: (s.on ? "600 " : "") + "11.5px sans-serif" });
-  });
-}
-
 function drawLegend() {
-  const x = 985, y = 172;
   const items = [[COL.trig, "trigger"], [COL.stim, "stimulus pulse"], [COL.refl, "reflection"], [COL.strobe, "sampling strobe"]];
-  items.forEach(([c, t], i) => {
-    const yy = y + i * 20;
+  const y = H - 14, step = 170;
+  let x = W / 2 - (items.length * step) / 2 + 20;
+  for (const [c, t] of items) {
     ctx.save(); ctx.shadowColor = `rgba(${c},0.9)`; ctx.shadowBlur = 8;
-    ctx.fillStyle = `rgba(${c},0.8)`; rrect(x, yy - 5, 26, 10, 5); ctx.fill(); ctx.restore();
-    label(t, x + 36, yy, { col: COL.text });
-  });
-  label("Each repetition produces the same", x, y + 92);
-  label("reflections. The strobe comes a", x, y + 108);
-  label("little later every time, so the", x, y + 124);
-  label("samples trace out the waveform.", x, y + 140);
+    ctx.fillStyle = `rgba(${c},0.8)`; rrect(x, y - 5, 26, 10, 5); ctx.fill(); ctx.restore();
+    label(t, x + 36, y, { col: COL.text });
+    x += step;
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -600,17 +588,18 @@ function frame(ts) {
 // ---------------------------------------------------------------------------
 const $ = (id) => document.getElementById(id);
 function restart() { simT = 0; samples = []; prevSweep = []; lastHold = 0; lastStrobeT = -1e9; }
-function setSpeed(e) { userSpeedExp = Math.max(-3, Math.min(6, e)); $("speed").value = userSpeedExp;
+function setSpeed(e) { userSpeedExp = Math.max(-3, Math.min(10, e)); $("speed").value = userSpeedExp;
   const f = Math.pow(2, userSpeedExp); $("speedv").textContent = (f < 1 ? f.toFixed(3).replace(/0+$/, "") : f) + "×"; }
 $("play").onclick = () => { playing = !playing; $("play").textContent = playing ? "Pause" : "Play"; };
 $("restart").onclick = restart;
 $("speed").oninput = (e) => setSpeed(+e.target.value);
-$("npts").oninput = (e) => { nPts = +e.target.value; $("nptsv").textContent = nPts; restart(); };
+$("speed1").onclick = () => setSpeed(0);
 window.addEventListener("keydown", (e) => {
   if (e.key === " ") { e.preventDefault(); $("play").click(); }
   else if (e.key === "r") restart();
   else if (e.key === "ArrowRight") setSpeed(userSpeedExp + 1);
   else if (e.key === "ArrowLeft") setSpeed(userSpeedExp - 1);
+  else if (e.key === "1") setSpeed(0);
 });
 
 // Test hook: render a given simulated time without the animation loop
