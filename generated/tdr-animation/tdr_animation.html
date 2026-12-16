@@ -433,8 +433,8 @@ function draw() {
 
   // ---- boxes
   const tTrigEmit = T_TRIG, tStrobeEmit = tau;
-  const tgGlow = Math.max(g(t - tTrigEmit, 0.12), g(t - tStrobeEmit, 0.12));
-  box(TG, "timing generator", "", { col: COL.trig, a: tgGlow });
+  const gStim = g(t - tTrigEmit, 0.12), gStr = g(t - tStrobeEmit, 0.12);
+  box(TG, "timing generator", "", { col: gStim > gStr ? COL.stim : COL.strobe, a: Math.max(gStim, gStr) });
   label("stimulus", 106, (PG.y + PG.h + TG.y) / 2);
   label("strobe", 106, (TG.y + TG.h + SPG.y) / 2);
   box(SPG, "pulse generator", "", { col: COL.strobe, a: g(t - tau - strobe.em.spgIn / PX_PER_NS, 0.12) });
@@ -454,9 +454,9 @@ function draw() {
   // ---- signals
   if (cyc >= 0) {
     // trigger pulse
-    drawPulse(trig, { c: (t - T_TRIG) * PX_PER_NS, a: 0.7, lo: 0, hi: Lt, col: COL.trig }, STROBE_SIGMA, 10);
+    drawPulse(trig, { c: (t - T_TRIG) * PX_PER_NS, a: 0.7, lo: 0, hi: Lt, col: COL.stim }, STROBE_SIGMA, 10);
     // strobe pulse
-    drawPulse(strobe, { c: (t - tau) * PX_PER_NS, a: 0.7, lo: 0, hi: strobe.em.spgIn, col: COL.trig }, STROBE_SIGMA, 10);
+    drawPulse(strobe, { c: (t - tau) * PX_PER_NS, a: 0.7, lo: 0, hi: strobe.em.spgIn, col: COL.strobe }, STROBE_SIGMA, 10);
     drawPulse(strobe, { c: (t - tau) * PX_PER_NS, a: 0.75, lo: strobe.em.spgOut, hi: Ls, col: COL.strobe }, STROBE_SIGMA, 10);
     // stimulus and reflections on the main line / mesh
     for (const comp of mainComponents(t)) drawPulse(main, comp, SIGMA, 12);
@@ -598,8 +598,8 @@ function drawPlot(tau, t) {
 }
 
 function drawLegend() {
-  const items = [[COL.trig, "trigger"], [COL.stim, "stimulus pulse"], [COL.refl, "reflection"], [COL.strobe, "sampling strobe"]];
-  const y = H - 14, step = 170;
+  const items = [[COL.stim, "stimulus pulse"], [COL.refl, "reflection"], [COL.strobe, "sampling strobe"]];
+  const y = H - 14, step = 190;
   let x = W / 2 - (items.length * step) / 2 + 20;
   for (const [c, t] of items) {
     ctx.save(); ctx.shadowColor = `rgba(${c},0.9)`; ctx.shadowBlur = 8;
