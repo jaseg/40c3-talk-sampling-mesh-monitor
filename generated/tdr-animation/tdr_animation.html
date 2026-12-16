@@ -123,7 +123,7 @@ const XL = 482, XR = 858;                               // serpentine turn centr
 const TERM = { x: 955, y: ROW0 + (NROWS - 1) * PITCH }; // termination top
 const PLOT = { x: 70, y: 556, w: 1090, h: 150 };
 
-// Main signal path: pulse generator -> D1 -> node -> mesh -> termination
+// Main signal path: pulse generator -> R1 -> node -> R2 -> mesh -> termination
 const main = path(PG.x + PG.w, NODE.y).L(NODE.x, NODE.y).mark("node").L(BOARD.x, ROW0).mark("meshIn");
 for (let i = 0; i < NROWS; i++) {
   const y = ROW0 + i * PITCH, r = PITCH / 2;
@@ -155,7 +155,7 @@ function drawNotch(c) {
   c.strokeStyle = "#6b4520"; c.lineWidth = 0.8; c.lineJoin = "miter"; c.stroke();
 }
 
-// Sampler branch: node -> D2 -> sampling gate
+// Sampler branch: node -> R3 -> sampling gate
 const samp = path(NODE.x, NODE.y).L(NODE.x, SG.y).done();
 // Trigger: timing generator -> pulse generator
 const trig = path(100, TG.y + TG.h).L(100, PG.y).done();
@@ -200,11 +200,12 @@ function mainComponents(t) {
   return [
     { c: D, a: 1, lo: 0, hi: uH, col: COL.stim },
     { c: D, a: T_AFTER_HOLE, lo: uH, hi: uE, col: COL.stim },
-    { c: 2 * uH - D, a: G_HOLE, lo: uN, hi: uH, col: COL.refl },   // blocked by D1 before the node
-    { c: 2 * uE - D, a: G_END * T_AFTER_HOLE, lo: uN, hi: uE, col: COL.refl },
+    // the resistive tee also lets reflections run back to the pulse generator (absorbed there)
+    { c: 2 * uH - D, a: G_HOLE, lo: 0, hi: uH, col: COL.refl },
+    { c: 2 * uE - D, a: G_END * T_AFTER_HOLE, lo: 0, hi: uE, col: COL.refl },
   ];
 }
-// Components on the sampler branch (everything at the node passes D2).
+// Components on the sampler branch (the resistive tee splits everything at the node).
 function sampComponents(t) {
   const D = (t - T_LAUNCH) * PX_PER_NS;
   return [
@@ -305,12 +306,15 @@ function drawPulse(p, comp, sigma, maxHalfW) {
   ctx.fillStyle = `rgba(${comp.col},${0.35 + 0.5 * A})`; ctx.fill();
   ctx.restore();
 }
-function diode(x, y, ang, label) {
-  const s = 9;
+// Zigzag resistor centred at (x, y), oriented along angle ang
+function resistor(x, y, ang, label) {
+  const L = 26, A = 5;
   ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
-  ctx.beginPath(); ctx.moveTo(-s, -s); ctx.lineTo(s, 0); ctx.lineTo(-s, s); ctx.closePath();
-  ctx.fillStyle = COL.box; ctx.fill(); ctx.strokeStyle = COL.text; ctx.lineWidth = 1.6; ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(s, -s); ctx.lineTo(s, s); ctx.stroke();
+  ctx.fillStyle = COL.bg; ctx.fillRect(-L / 2 - 1, -A - 2, L + 2, 2 * A + 4);
+  ctx.beginPath(); ctx.moveTo(-L / 2 - 2, 0); ctx.lineTo(-L / 2, 0);
+  for (let i = 0; i < 6; i++) ctx.lineTo(-L / 2 + L * (i + 0.5) / 6, i % 2 ? A : -A);
+  ctx.lineTo(L / 2, 0); ctx.lineTo(L / 2 + 2, 0);
+  ctx.strokeStyle = COL.text; ctx.lineWidth = 1.6; ctx.lineJoin = "miter"; ctx.stroke();
   ctx.restore();
   if (label) { ctx.fillStyle = COL.dim; ctx.font = "12px sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText(label.t, x + label.dx, y + label.dy); }
 }
@@ -410,7 +414,7 @@ function draw() {
   const pgGlow = g(t - T_LAUNCH, 0.12);
   box(PG, "pulse generator", "", { col: COL.stim, a: pgGlow });
 
-  // coupler: dashed outline with diodes inside
+  // coupler: resistive tee, dashed outline
   ctx.save(); ctx.setLineDash([5, 4]); rrect(CP.x, CP.y, CP.w, CP.h, 8);
   ctx.strokeStyle = COL.boxEdge; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
   label("coupler", CP.x + CP.w / 2, CP.y + 16, { col: COL.text, font: "600 15px sans-serif", align: "center" });
@@ -434,11 +438,11 @@ function draw() {
   }
 
   // ---- symbols on top of the signals
-  diode(262, NODE.y, 0, { t: "D1", dx: -8, dy: -20 });
-  diode(NODE.x, 188, Math.PI / 2, { t: "D2", dx: 14, dy: 0 });
+  resistor(270, NODE.y, 0, { t: "R1", dx: -8, dy: -18 });
+  resistor(353, NODE.y, 0, { t: "R2", dx: -8, dy: -18 });
+  resistor(NODE.x, 186, Math.PI / 2, { t: "R3", dx: 14, dy: 0 });
   ctx.beginPath(); ctx.arc(NODE.x, NODE.y, 4, 0, 2 * Math.PI); ctx.fillStyle = COL.text; ctx.fill();
   label("stimulus in", CP.x + 6, NODE.y + 22);
-  label("to mesh →", CP.x + CP.w - 6, NODE.y - 14, { align: "right" });
   label("to sampler", NODE.x + 14, CP.y + CP.h - 12);
 
   // flash at the hole when the stimulus hits it
@@ -466,7 +470,6 @@ function draw() {
     ctx.beginPath(); ctx.moveTo(ex - 6, ey - 8); ctx.lineTo(ex, ey); ctx.lineTo(ex + 6, ey - 8);
     ctx.strokeStyle = `rgba(${COL.strobe},${0.4 + 0.6 * fresh})`; ctx.lineWidth = 2; ctx.stroke(); }
   label("sampled value → slow ADC", SG.x + SG.w / 2 + 10, SG.y + SG.h + 40);
-  label(`held: ${lastHold.toFixed(2)}`, SG.x + SG.w / 2, SG.y + SG.h - 13, { align: "center", col: `rgba(${COL.strobe},${0.5 + 0.5 * fresh})` });
 
   // ---- timing readout under timing generator
   label(`strobe delay τ = ${tau.toFixed(2)} ns`, TG.x + TG.w + 14, TG.y + 22, { col: `rgb(${COL.strobe})`, font: "600 13px sans-serif" });
