@@ -343,12 +343,12 @@ def fr4_volume(nt, out):
     g, f = weave(nt, filaments=False)
     E.nt = nt
     ab = nt.nodes.new("ShaderNodeVolumeAbsorption")
-    ab.inputs["Color"].default_value = (0.80, 0.50, 0.12, 1)      # ochre / amber epoxy
-    ab.inputs["Density"].default_value = 14.0
+    ab.inputs["Color"].default_value = (0.80, 0.68, 0.34, 1)      # olive-ochre / amber epoxy
+    ab.inputs["Density"].default_value = float(os.environ.get("FABS", "2.5"))
     vs = nt.nodes.new("ShaderNodeVolumeScatter")
-    vs.inputs["Color"].default_value = (0.97, 0.80, 0.45, 1)
+    vs.inputs["Color"].default_value = (0.90, 0.85, 0.62, 1)
     vs.inputs["Anisotropy"].default_value = 0.6
-    dens = 0.8 + g * 10.0 + f * 14.0
+    dens = float(os.environ.get("FSCAT", "10.0")) + g * 14.0 + f * 18.0
     nt.links.new(dens.s, vs.inputs["Density"])
     add = nt.nodes.new("ShaderNodeAddShader")
     nt.links.new(ab.outputs[0], add.inputs[0]); nt.links.new(vs.outputs[0], add.inputs[1])
@@ -395,8 +395,8 @@ p = principled(nt, rough=0.35, ior=1.55)
 rough = 0.22 + g * 0.35 + f * 0.25
 nt.links.new(rough.s, p.inputs["Roughness"])
 mix = nt.nodes.new("ShaderNodeMix"); mix.data_type = "RGBA"
-mix.inputs["A"].default_value = (1.0, 0.82, 0.55, 1)      # epoxy: clear
-mix.inputs["B"].default_value = (1.0, 0.95, 0.82, 1)       # glass ends: whiter
+mix.inputs["A"].default_value = (0.94, 0.90, 0.70, 1)      # epoxy: clear
+mix.inputs["B"].default_value = (0.97, 0.96, 0.88, 1)       # glass ends: whiter
 nt.links.new(f.s, mix.inputs["Factor"])
 nt.links.new(mix.outputs["Result"], p.inputs["Base Color"])
 tc2 = nt.nodes.new("ShaderNodeTexCoord")
@@ -500,15 +500,19 @@ wn = world.node_tree
 tc = wn.nodes.new("ShaderNodeTexCoord"); sep = wn.nodes.new("ShaderNodeSeparateXYZ")
 wn.links.new(tc.outputs["Generated"], sep.inputs[0])
 wr = wn.nodes.new("ShaderNodeValToRGB")
-wr.color_ramp.elements[0].color = (0.01, 0.011, 0.013, 1)
-wr.color_ramp.elements[1].color = (0.6, 0.62, 0.66, 1)
-wn.links.new(sep.outputs["Z"], wr.inputs["Fac"])
-wn.links.new(wr.outputs["Color"], wn.nodes["Background"].inputs["Color"])
-wn.nodes["Background"].inputs["Strength"].default_value = float(os.environ.get("WORLD", "0.10"))
+# light tent: bright, even dome overhead, dimmer towards the horizon
+wr.color_ramp.elements[0].color = (0.15, 0.15, 0.16, 1)
+wr.color_ramp.elements[1].color = (1.0, 0.99, 0.97, 1)
+wr.color_ramp.elements[1].position = 0.6
+zflip = wn.nodes.new("ShaderNodeMath"); zflip.operation = "MULTIPLY"
+zflip.inputs[1].default_value = -1.0 if view == "bottom" else 1.0      # tent on the side being viewed
+wn.links.new(sep.outputs["Z"], zflip.inputs[0])
+wn.links.new(zflip.outputs[0], wr.inputs["Fac"])
+wn.nodes["Background"].inputs["Strength"].default_value = float(os.environ.get("WORLD", "1.2"))
 
 sgn_v = -1 if view == "bottom" else 1
 surf_z = CORE + 0.045 if view != "bottom" else -0.045
-LS = float(os.environ.get("LIGHT", "1.8"))
+LS = float(os.environ.get("LIGHT", "0.8"))
 
 
 def area(name, loc, size, energy, color=(1, 1, 1)):
@@ -539,6 +543,26 @@ else:
     target = Vector((hx, hy, CORE * 0.5))
     az, el, dist = math.radians(-150), math.radians(20), 3.2
 co.location = target + dist * Vector((math.cos(el) * math.cos(az), math.cos(el) * math.sin(az), math.sin(el)))
+# Black flag over the part of the tent that the mask mirrors into the lens, so the mask keeps
+# its body colour instead of showing a pale reflection of the dome.
+refl = Vector((-math.cos(el) * math.cos(az), -math.cos(el) * math.sin(az), math.sin(el)))
+if view == "bottom":
+    refl = Vector((-math.cos(el) * math.cos(az), -math.cos(el) * math.sin(az), -math.sin(el)))
+dotn = wn.nodes.new("ShaderNodeVectorMath"); dotn.operation = "DOT_PRODUCT"
+wn.links.new(tc.outputs["Generated"], dotn.inputs[0]); dotn.inputs[1].default_value = tuple(refl)
+flag_deg = float(os.environ.get("FLAG", "0"))   # 0 = no flag (default)
+fm = wn.nodes.new("ShaderNodeMapRange"); fm.interpolation_type = "SMOOTHSTEP"
+fm.inputs["From Min"].default_value = math.cos(math.radians(flag_deg + 12))
+fm.inputs["From Max"].default_value = math.cos(math.radians(flag_deg))
+wn.links.new(dotn.outputs["Value"], fm.inputs["Value"])
+fmix = wn.nodes.new("ShaderNodeMix"); fmix.data_type = "RGBA"
+wn.links.new(fm.outputs["Result"], fmix.inputs["Factor"])
+wn.links.new(wr.outputs["Color"], fmix.inputs["A"])
+fmix.inputs["B"].default_value = (0.02, 0.02, 0.02, 1)
+if flag_deg <= 0:
+    fm.mute = True; fmix.inputs["Factor"].default_value = 0.0
+    wn.links.remove(fmix.inputs["Factor"].links[0])
+wn.links.new(fmix.outputs["Result"], wn.nodes["Background"].inputs["Color"])
 co.rotation_mode = "QUATERNION"
 co.rotation_quaternion = (target - co.location).to_track_quat("-Z", "Y")
 fl = co.location + (co.location - target).normalized() * 30 + Vector((0, 0, 18 * sgn_v))
@@ -550,8 +574,8 @@ cam.dof.aperture_fstop = 90.0
 # ---------------------------------------------------------------- render settings
 c = scn.cycles
 c.device = "CPU"; c.samples = SAMPLES; c.use_denoising = True
-c.max_bounces = 16; c.diffuse_bounces = 4; c.glossy_bounces = 8
-c.transmission_bounces = 16; c.volume_bounces = 4; c.transparent_max_bounces = 32
+c.max_bounces = 64; c.diffuse_bounces = 8; c.glossy_bounces = 8
+c.transmission_bounces = 16; c.volume_bounces = int(os.environ.get("VBOUNCE", "48")); c.transparent_max_bounces = 32
 c.caustics_reflective = False; c.caustics_refractive = True
 c.volume_step_rate = float(os.environ.get("VSTEP", "1.0"))
 c.volume_max_steps = 2048
