@@ -501,8 +501,6 @@ function draw() {
     ctx.strokeStyle = `rgba(${COL.refl},${0.4 + 0.6 * fresh})`; ctx.lineWidth = 2; ctx.stroke(); }
 
   // ---- timing readout under timing generator
-  label(`strobe delay τ = ${tau.toFixed(2)} ns`, 30, 30, { col: `rgb(${COL.strobe})`, font: "600 13px sans-serif" });
-  label(`sample ${k + 1} / ${nPts},  cycle ${cyc + 1}`, 30, 50);
 
   drawInset();
   drawPlot(tau, t);
