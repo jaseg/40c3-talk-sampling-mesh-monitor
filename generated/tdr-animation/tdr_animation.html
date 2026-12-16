@@ -490,10 +490,10 @@ function draw() {
   // sampling gate hold value + output
   const holdA = Math.max(0.15, Math.min(1, Math.abs(lastHold)));
   const fresh = Math.exp(-Math.max(0, simT - lastStrobeT) / 2.5);
-  strokePath(outW, `rgba(${COL.strobe},${0.25 + 0.6 * fresh * holdA})`, 2 + 3 * holdA * fresh);
+  strokePath(outW, `rgba(${COL.refl},${0.25 + 0.6 * fresh * holdA})`, 2 + 3 * holdA * fresh);
   { const ex = SG.x + SG.w / 2, ey = PLOT.y - 30;
     ctx.beginPath(); ctx.moveTo(ex - 6, ey - 8); ctx.lineTo(ex, ey); ctx.lineTo(ex + 6, ey - 8);
-    ctx.strokeStyle = `rgba(${COL.strobe},${0.4 + 0.6 * fresh})`; ctx.lineWidth = 2; ctx.stroke(); }
+    ctx.strokeStyle = `rgba(${COL.refl},${0.4 + 0.6 * fresh})`; ctx.lineWidth = 2; ctx.stroke(); }
 
   // ---- timing readout under timing generator
   label(`strobe delay τ = ${tau.toFixed(2)} ns`, 30, 30, { col: `rgb(${COL.strobe})`, font: "600 13px sans-serif" });
@@ -572,7 +572,7 @@ function drawPlot(tau, t) {
   for (const p of samples) { ctx.beginPath(); ctx.arc(X(p.tau), Y(p.v), dotR, 0, 2 * Math.PI); ctx.fill(); }
 
   // cursor at current strobe delay
-  ctx.strokeStyle = `rgba(${COL.strobe},0.6)`; ctx.setLineDash([4, 4]);
+  ctx.strokeStyle = `rgba(${COL.refl},0.6)`; ctx.setLineDash([4, 4]);
   ctx.beginPath(); ctx.moveTo(X(tau), P.y); ctx.lineTo(X(tau), P.y + P.h); ctx.stroke(); ctx.setLineDash([]);
 
   // feature annotations, revealed once the sweep has passed them
