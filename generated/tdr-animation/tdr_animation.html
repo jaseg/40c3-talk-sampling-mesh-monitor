@@ -98,6 +98,28 @@ function path(x, y) {
     const tl = Math.hypot(tx, ty) || 1;
     return { x, y, nx: -ty / tl, ny: tx / tl };
   };
+  // Electrical length: pulses move K times slower (in px) where k(s) = K.
+  // Positions of signals are given in electrical units; p.em holds the marks in those units.
+  p.elec = (k) => {
+    p.E = new Float64Array(p.X.length);
+    for (let i = 1; i < p.X.length; i++) p.E[i] = p.E[i - 1] + k(i - 0.5);
+    p.elen = p.eAt(p.len);
+    p.em = {};
+    for (const m in p.marks) p.em[m] = p.eAt(p.marks[m]);
+    return p;
+  };
+  p.eAt = (s) => {
+    s = Math.max(0, Math.min(p.X.length - 1, s));
+    const i = Math.min(Math.floor(s), p.X.length - 2);
+    return p.E[i] + (p.E[i + 1] - p.E[i]) * (s - i);
+  };
+  p.sOf = (e) => {
+    let lo = 0, hi = p.X.length - 1;
+    if (e <= 0) return 0;
+    if (e >= p.E[hi]) return hi;
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (p.E[m] < e) lo = m; else hi = m; }
+    return lo + (e - p.E[lo]) / ((p.E[hi] - p.E[lo]) || 1);
+  };
   p.closest = (x, y) => {
     let best = 0, bd = 1e9;
     for (let s = 0; s < p.X.length; s++) {
@@ -177,9 +199,14 @@ const G_HOLE = 0.28;             // reflection coefficient at the damaged trace
 const G_END = 0.85;              // reflection coefficient at the (mismatched) termination
 const T_AFTER_HOLE = 1 - G_HOLE * 0.5;
 
-const uN = main.marks.node, uE = main.marks.end;
-const uH = main.closest(DEF.x, DEF.y);
-const Ws = samp.len, Ls = strobe.len, Lt = trig.len;
+// Off-board wiring is drawn shorter than it is electrically: pulses move SLOW times
+// slower there, so they stay visible before they enter the mesh.
+const SLOW = 3;
+main.elec((s) => (s >= main.marks.meshIn && s <= main.marks.meshOut) ? 1 : SLOW);
+for (const p of [samp, trig, strobe]) p.elec(() => SLOW);
+const uN = main.em.node, uE = main.em.end;
+const uH = main.eAt(main.closest(DEF.x, DEF.y));
+const Ws = samp.elen, Ls = strobe.elen, Lt = trig.elen;
 
 // Timing (ns). Trigger is emitted with a fixed offset so that every strobe
 // delay we need is positive.
@@ -293,9 +320,10 @@ function drawPulse(p, comp, sigma, maxHalfW) {
   const A = Math.abs(comp.a);
   const W0 = (maxHalfW || 16) * (0.3 + 0.7 * A);
   const L = [], R = [];
-  for (let s = lo; s <= hi + 0.01; s += 1.5) {
-    const ss = Math.min(s, hi);
-    const q = p.at(ss), e = g(ss - comp.c, sigma) * W0;
+  const slo = p.sOf(lo), shi = p.sOf(hi);
+  for (let s = slo; s <= shi + 0.01; s += 1) {
+    const ss = Math.min(s, shi);
+    const q = p.at(ss), e = g(p.eAt(ss) - comp.c, sigma) * W0;
     L.push([q.x + q.nx * e, q.y + q.ny * e]); R.push([q.x - q.nx * e, q.y - q.ny * e]);
   }
   ctx.beginPath(); ctx.moveTo(L[0][0], L[0][1]);
@@ -402,7 +430,6 @@ function draw() {
   ctx.strokeStyle = COL.wire; ctx.lineWidth = 2; ctx.lineJoin = "miter"; ctx.stroke();
   ground(rx, ry + 60);
   label("termination", rx + 14, ry + 30, { col: COL.text, font: "600 14px sans-serif" });
-  label("(mismatched)", rx + 14, ry + 47);
 
   // ---- boxes
   const tTrigEmit = T_TRIG, tStrobeEmit = tau;
@@ -411,7 +438,7 @@ function draw() {
   label("trigger", 106, (PG.y + PG.h + TG.y) / 2);
   label("trigger", 106, (TG.y + TG.h + SPG.y) / 2);
   label("strobe", SPG.x + SPG.w + 6, SG.y + SG.h / 2 - 12);
-  box(SPG, "pulse generator", "", { col: COL.strobe, a: g(t - tau - strobe.marks.spgIn / PX_PER_NS, 0.12) });
+  box(SPG, "pulse generator", "", { col: COL.strobe, a: g(t - tau - strobe.em.spgIn / PX_PER_NS, 0.12) });
   const pgGlow = g(t - T_LAUNCH, 0.12);
   box(PG, "pulse generator", "", { col: COL.stim, a: pgGlow });
 
@@ -430,8 +457,8 @@ function draw() {
     // trigger pulse
     drawPulse(trig, { c: (t - T_TRIG) * PX_PER_NS, a: 0.7, lo: 0, hi: Lt, col: COL.trig }, STROBE_SIGMA, 10);
     // strobe pulse
-    drawPulse(strobe, { c: (t - tau) * PX_PER_NS, a: 0.7, lo: 0, hi: strobe.marks.spgIn, col: COL.trig }, STROBE_SIGMA, 10);
-    drawPulse(strobe, { c: (t - tau) * PX_PER_NS, a: 0.75, lo: strobe.marks.spgOut, hi: Ls, col: COL.strobe }, STROBE_SIGMA, 10);
+    drawPulse(strobe, { c: (t - tau) * PX_PER_NS, a: 0.7, lo: 0, hi: strobe.em.spgIn, col: COL.trig }, STROBE_SIGMA, 10);
+    drawPulse(strobe, { c: (t - tau) * PX_PER_NS, a: 0.75, lo: strobe.em.spgOut, hi: Ls, col: COL.strobe }, STROBE_SIGMA, 10);
     // stimulus and reflections on the main line / mesh
     for (const comp of mainComponents(t)) drawPulse(main, comp, SIGMA, 12);
     // what the coupler hands to the sampling gate
@@ -468,7 +495,6 @@ function draw() {
   { const ex = SG.x + SG.w / 2, ey = PLOT.y - 30;
     ctx.beginPath(); ctx.moveTo(ex - 6, ey - 8); ctx.lineTo(ex, ey); ctx.lineTo(ex + 6, ey - 8);
     ctx.strokeStyle = `rgba(${COL.strobe},${0.4 + 0.6 * fresh})`; ctx.lineWidth = 2; ctx.stroke(); }
-  label("sampled value → slow ADC", SG.x + SG.w / 2 + 10, SG.y + SG.h + 40);
 
   // ---- timing readout under timing generator
   label(`strobe delay τ = ${tau.toFixed(2)} ns`, 30, 30, { col: `rgb(${COL.strobe})`, font: "600 13px sans-serif" });
