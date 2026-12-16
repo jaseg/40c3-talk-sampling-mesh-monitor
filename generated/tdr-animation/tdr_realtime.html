@@ -531,16 +531,15 @@ function drawPlot(t) {
     ctx.beginPath(); ctx.moveTo(X(t), P.y); ctx.lineTo(X(t), P.y + P.h); ctx.stroke(); ctx.setLineDash([]);
   }
 
-  // feature annotations, revealed once the sweep has passed them
+  // feature annotations, always shown
   const feats = [
-    { tau: T_LAUNCH + tGateInc, v: 1, t: "stimulus (direct)", col: COL.stim },
+    { tau: T_LAUNCH + tGateInc, v: 1, t: "stimulus", col: COL.stim },
     { tau: T_LAUNCH + (2 * uH - uN + Ws) / PX_PER_NS, v: G_HOLE, t: "reflection at damaged trace", col: COL.refl },
     { tau: T_LAUNCH + tGateEnd, v: G_END * T_AFTER_HOLE, t: "reflection at end", col: COL.refl },
   ];
   const reached = t;
   for (const f of feats) {
-    if (reached < f.tau + 0.05) continue;
-    label(f.t, X(f.tau) + (f.t.includes("end") ? -12 : 12), Y(f.v) + 8, { col: `rgb(${f.col})`, align: f.t.includes("end") ? "right" : "left", font: "600 12px sans-serif" });
+    label(f.t, X(f.tau) + (f.t.includes("end") ? -12 : 12), Y(f.v) + 8, { col: COL.dim, align: f.t.includes("end") ? "right" : "left", font: "600 12px sans-serif" });
   }
   // round-trip time markers
   const xH = X(feats[1].tau), xE = X(feats[2].tau), x0 = X(feats[0].tau);
