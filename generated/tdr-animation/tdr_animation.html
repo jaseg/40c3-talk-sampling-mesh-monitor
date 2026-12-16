@@ -516,7 +516,6 @@ function drawPlot(tau, t) {
   ctx.fillStyle = "#121a21"; ctx.fillRect(P.x, P.y, P.w, P.h);
   ctx.strokeStyle = "#2b3541"; ctx.lineWidth = 1; ctx.strokeRect(P.x, P.y, P.w, P.h);
   ctx.beginPath(); ctx.moveTo(P.x, Y(0)); ctx.lineTo(P.x + P.w, Y(0)); ctx.stroke();
-  label("equivalent-time record  (one sample per repetition)", P.x + 260, P.y - 12, { col: COL.text, font: "600 14px sans-serif" });
   label("strobe delay τ  →", P.x + P.w, P.y + P.h + 14, { align: "right" });
   label("V", P.x - 14, P.y + 10, { align: "center" });
 
