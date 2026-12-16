@@ -114,7 +114,7 @@ function path(x, y) {
 // ---------------------------------------------------------------------------
 const TG = { x: 30, y: 15, w: 180, h: 62 };            // timing generator
 const PG = { x: 30, y: 120, w: 140, h: 60 };           // pulse generator
-const CP = { x: 215, y: 92, w: 165, h: 128 };          // coupler
+const CP = { x: 250, y: 92, w: 144, h: 130 };          // coupler, centred on NODE.x
 const SG = { x: 245, y: 330, w: 150, h: 72 };          // sampling gate
 const BOARD = { x: 430, y: 112, w: 470, h: 352 };      // mesh board
 const NODE = { x: 322, y: 150 };                        // coupler junction
@@ -438,12 +438,10 @@ function draw() {
   }
 
   // ---- symbols on top of the signals
-  resistor(270, NODE.y, 0, { t: "R1", dx: -8, dy: -18 });
-  resistor(353, NODE.y, 0, { t: "R2", dx: -8, dy: -18 });
-  resistor(NODE.x, 186, Math.PI / 2, { t: "R3", dx: 14, dy: 0 });
+  resistor(NODE.x - 36, NODE.y, 0, { t: "R1", dx: -8, dy: -18 });
+  resistor(NODE.x + 36, NODE.y, 0, { t: "R2", dx: -8, dy: -18 });
+  resistor(NODE.x, NODE.y + 36, Math.PI / 2, { t: "R3", dx: 12, dy: 0 });
   ctx.beginPath(); ctx.arc(NODE.x, NODE.y, 4, 0, 2 * Math.PI); ctx.fillStyle = COL.text; ctx.fill();
-  label("stimulus in", CP.x + 6, NODE.y + 22);
-  label("to sampler", NODE.x + 14, CP.y + CP.h - 12);
 
   // flash at the hole when the stimulus hits it
   const D = (t - T_LAUNCH) * PX_PER_NS;
