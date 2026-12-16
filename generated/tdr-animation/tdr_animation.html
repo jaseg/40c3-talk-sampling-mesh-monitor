@@ -514,9 +514,25 @@ function drawPlot(tau, t) {
   const X = (x) => P.x + (x - TAU_MIN) / (TAU_MAX - TAU_MIN) * P.w;
   const Y = (v) => P.y + P.h - (v - vmin) / (vmax - vmin) * P.h;
   ctx.fillStyle = "#121a21"; ctx.fillRect(P.x, P.y, P.w, P.h);
-  ctx.strokeStyle = "#2b3541"; ctx.lineWidth = 1; ctx.strokeRect(P.x, P.y, P.w, P.h);
+  // grid and ticks (no labels): x every 1 ns (major every 5 ns), y every 0.2
+  const xt = [], yt = [];
+  for (let x = Math.ceil(TAU_MIN); x <= TAU_MAX; x++) xt.push(x);
+  for (let v = Math.ceil(vmin / 0.2) * 0.2; v <= vmax + 1e-9; v += 0.2) yt.push(v);
+  ctx.lineWidth = 1;
+  for (const x of xt) {
+    ctx.strokeStyle = x % 5 === 0 ? "#2c3946" : "#202a34";
+    ctx.beginPath(); ctx.moveTo(X(x), P.y); ctx.lineTo(X(x), P.y + P.h); ctx.stroke();
+  }
+  ctx.strokeStyle = "#25303b";
+  for (const v of yt) { ctx.beginPath(); ctx.moveTo(P.x, Y(v)); ctx.lineTo(P.x + P.w, Y(v)); ctx.stroke(); }
+  ctx.strokeStyle = "#7b8794";
+  ctx.beginPath();
+  for (const x of xt) { const l = x % 5 === 0 ? 8 : 4; ctx.moveTo(X(x), P.y + P.h); ctx.lineTo(X(x), P.y + P.h + l); }
+  for (const v of yt) { ctx.moveTo(P.x, Y(v)); ctx.lineTo(P.x - 5, Y(v)); }
+  ctx.stroke();
+  ctx.strokeStyle = "#3a4653"; ctx.strokeRect(P.x, P.y, P.w, P.h);
   ctx.beginPath(); ctx.moveTo(P.x, Y(0)); ctx.lineTo(P.x + P.w, Y(0)); ctx.stroke();
-  label("strobe delay τ  →", P.x + P.w, P.y + P.h + 14, { align: "right" });
+  label("strobe delay τ  →", P.x + P.w, P.y + P.h + 20, { align: "right" });
   label("V", P.x - 14, P.y + 10, { align: "center" });
 
   // previous sweep, faded
