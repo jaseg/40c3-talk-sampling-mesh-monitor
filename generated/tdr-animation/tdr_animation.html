@@ -339,7 +339,6 @@ function drawPulse(p, comp, sigma, maxHalfW) {
 function resistor(x, y, ang, label) {
   const L = 26, A = 5;
   ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
-  ctx.fillStyle = COL.bg; ctx.fillRect(-L / 2 - 1, -A - 2, L + 2, 2 * A + 4);
   ctx.beginPath(); ctx.moveTo(-L / 2 - 2, 0); ctx.lineTo(-L / 2, 0);
   for (let i = 0; i < 6; i++) ctx.lineTo(-L / 2 + L * (i + 0.5) / 6, i % 2 ? A : -A);
   ctx.lineTo(L / 2, 0); ctx.lineTo(L / 2 + 2, 0);
@@ -408,7 +407,12 @@ function draw() {
   ctx.drawImage(boardLayer, 0, 0);
   ctx.setTransform(viewScale, 0, 0, viewScale, 0, 0);
 
-  // ---- wires
+  // ---- wires (with gaps where the coupler resistors sit, so the resistors need no background)
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0, 0, W, H);
+  ctx.rect(NODE.x - 36 - 13, NODE.y - 4, 26, 8); ctx.rect(NODE.x + 36 - 13, NODE.y - 4, 26, 8);
+  ctx.rect(NODE.x - 4, NODE.y + 36 - 13, 8, 26);
+  ctx.clip("evenodd");
   ctx.lineCap = "round";
   strokePath(trig, COL.wire, 2);
   strokePath(strobe, COL.wire, 2);
@@ -421,6 +425,7 @@ function draw() {
   ctx.beginPath(); ctx.moveTo(main.X[Math.floor(main.marks.meshOut)], main.Y[Math.floor(main.marks.meshOut)]);
   for (let s = Math.floor(main.marks.meshOut); s < main.X.length; s++) ctx.lineTo(main.X[s], main.Y[s]);
   ctx.stroke();
+  ctx.restore();
 
   // ---- termination resistor to ground
   const rx = TERM.x, ry = TERM.y;
@@ -435,8 +440,8 @@ function draw() {
   const tTrigEmit = T_TRIG, tStrobeEmit = tau;
   const gStim = g(t - tTrigEmit, 0.12), gStr = g(t - tStrobeEmit, 0.12);
   box(TG, "timing generator", "", { col: gStim > gStr ? COL.stim : COL.strobe, a: Math.max(gStim, gStr) });
-  label("stimulus", 106, (PG.y + PG.h + TG.y) / 2);
-  label("strobe", 106, (TG.y + TG.h + SPG.y) / 2);
+  label("stimulus", 106, (PG.y + PG.h + TG.y) / 2, { col: `rgb(${COL.stim})` });
+  label("strobe", 106, (TG.y + TG.h + SPG.y) / 2, { col: `rgb(${COL.strobe})` });
   box(SPG, "pulse generator", "", { col: COL.strobe, a: g(t - tau - strobe.em.spgIn / PX_PER_NS, 0.12) });
   const pgGlow = g(t - T_LAUNCH, 0.12);
   box(PG, "pulse generator", "", { col: COL.stim, a: pgGlow });
