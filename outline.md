@@ -130,3 +130,76 @@ An 1866 patent already introduces the meandering trace layout used in today's se
 
 ### Fast Sampling Gates
 
+## Make Your Own
+
+### Make your own!
+
+* What you'll need:
+    * A mesh
+    * A monitoring circuit
+    * A continuous power supply
+    * A chonky microcontroller
+
+### The Ashen Project
+
+### Ashen Firmware
+
+### Yanartas Hardware
+
+### Designing meshes
+
+* You can design your own mesh.
+* First, decide manufacturing process and material
+* Then 3D shape and size needed
+* Then structure size and electrical layout
+* Then mesh trace layout approach
+* Don't forget to account for cabling to the outside world!
+
+> [!NOTE]
+> illustration: mesh survey paper photos
+
+### Dealing with Corners and Edges
+
+* Even with perfect alignment, manufacturing tolerances mean you can't put the mesh right up the board edge
+* Then, how do you build a mesh to cover a 3D shape?
+* Two ways: Avoid corners (i.e. bend), or overlap meshes at corners
+* Easy with FPC, harder with PCB
+* shout-out inertial HSM approach for rigid PCBs
+
+> [!NOTE]
+> illustration: mesh survey paper photos
+
+### Yanartas Pillowbox Generator
+
+* yanartas-pillowbox is a design for an edge-protected mesh enclosure made from a single FPC
+* There's an option to use two identical, smaller FPCs instead of one large one to save cost
+* There's a (slopcoded, beware!) design tool
+* Or you can draw your own, it's not that difficult. Just make paper mockups!
+
+> [!NOTE]
+> illustration: pillowbox prototype photo
+
+### Isotropic Meshes with YPG
+
+* Observation: Kimesh ortho doesn't reach edges very well
+* Error up to one grid cell, average 0.5 cells
+* Solution: Use simulated annealing to make mesh cells conform to outlines better
+* Based on https://inria.hal.science/hal-03185200/file/ClosedSpaceFillingCurve.pdf
+* Integrated into yanartas-pillowbox tool
+* Keeps mesh from crossing fold lines
+
+> [!NOTE]
+> illustration: pillowbox detail photo
+
+### Outlook
+
+* Sensing hardware is WIP right now
+* Have a look at ashen for secure monitoring firmware
+* rpi CM5 enclosure based on yanartas-pillowbox WIP
+* Crowdfunding run spring 2027
+
+### Questions?
+
+* ashen@jaseg.de
+
+
