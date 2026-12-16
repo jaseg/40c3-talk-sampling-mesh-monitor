@@ -178,8 +178,9 @@ function drawNotch(c) {
   c.strokeStyle = "#6b4520"; c.lineWidth = 0.8; c.lineJoin = "miter"; c.stroke();
 }
 
-// Receiver branch: node -> R3 -> straight down into the plot (real-time view, no sampler)
-const samp = path(NODE.x, NODE.y).L(NODE.x, PLOT.y - 30).done();
+// Receiver branch: node -> R3 -> short output line (real-time view, no sampler)
+const OUT_Y = 300;
+const samp = path(NODE.x, NODE.y).L(NODE.x, OUT_Y).done();
 // Trigger: timing generator -> pulse generator
 const trig = path(100, TG.y).L(100, PG.y + PG.h).done();
 
@@ -444,9 +445,10 @@ function draw() {
   label("mesh", BOARD.x + 8, BOARD.y - 14, { col: COL.text, font: "600 15px sans-serif" });
 
   // arrow into the plot
-  { const ex = NODE.x, ey = PLOT.y - 30;
+  { const ex = NODE.x, ey = OUT_Y;
     ctx.beginPath(); ctx.moveTo(ex - 6, ey - 8); ctx.lineTo(ex, ey); ctx.lineTo(ex + 6, ey - 8);
-    ctx.strokeStyle = `rgb(${COL.refl})`; ctx.lineWidth = 2; ctx.stroke(); }
+    ctx.strokeStyle = COL.wire; ctx.lineWidth = 2; ctx.stroke();
+    label("to oscilloscope", ex, ey + 16, { col: COL.text, align: "center" }); }
 
   drawInset();
   drawPlot(t);
