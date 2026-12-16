@@ -112,8 +112,9 @@ function path(x, y) {
 // ---------------------------------------------------------------------------
 // Layout
 // ---------------------------------------------------------------------------
-const TG = { x: 30, y: 15, w: 180, h: 62 };            // timing generator
-const PG = { x: 30, y: 120, w: 140, h: 60 };           // pulse generator
+const PG = { x: 30, y: 120, w: 140, h: 60 };           // pulse generator (stimulus)
+// timing generator sits between the two pulse generators, all in one column
+const TG = { x: 30, y: 228, w: 140, h: 60 };
 const CP = { x: 250, y: 92, w: 144, h: 130 };          // coupler, centred on NODE.x
 const SG = { x: 245, y: 330, w: 150, h: 72 };          // sampling gate
 const BOARD = { x: 430, y: 112, w: 470, h: 352 };      // mesh board
@@ -135,7 +136,7 @@ for (let i = 0; i < NROWS; i++) {
   }
 }
 main.done();
-const DEF = { x: 720, y: ROW0 + 4 * PITCH };            // eroded section on row 4
+const DEF = { x: 720, y: ROW0 + 4 * PITCH };            // damaged section on row 4
 const TRACE_W = 7;
 // Jagged notch profile: u along the trace (-1..1), d = fraction of trace width eaten away
 const NOTCH = [[-1, 0], [-0.86, 0.12], [-0.74, 0.07], [-0.6, 0.33], [-0.47, 0.24], [-0.33, 0.52], [-0.2, 0.41],
@@ -158,11 +159,11 @@ function drawNotch(c) {
 // Sampler branch: node -> R3 -> sampling gate
 const samp = path(NODE.x, NODE.y).L(NODE.x, SG.y).done();
 // Trigger: timing generator -> pulse generator
-const trig = path(100, TG.y + TG.h).L(100, PG.y).done();
+const trig = path(100, TG.y).L(100, PG.y + PG.h).done();
 // Strobe: timing generator -> around the left -> sampling gate
-const SPG = { x: 62, y: SG.y + SG.h / 2 - 30, w: 140, h: 60 };  // pulse generator for the strobe
-const strobe = path(TG.x, TG.y + TG.h / 2).L(14, TG.y + TG.h / 2).L(14, SG.y + SG.h / 2)
-  .L(SPG.x, SG.y + SG.h / 2).mark("spgIn").L(SPG.x + SPG.w, SG.y + SG.h / 2).mark("spgOut").L(SG.x, SG.y + SG.h / 2).done();
+const SPG = { x: PG.x, y: SG.y + SG.h / 2 - 30, w: PG.w, h: 60 };  // pulse generator for the strobe
+const strobe = path(100, TG.y + TG.h).L(100, SPG.y).mark("spgIn").L(100, SG.y + SG.h / 2)
+  .L(SPG.x + SPG.w, SG.y + SG.h / 2).mark("spgOut").L(SG.x, SG.y + SG.h / 2).done();
 // Sampling gate output -> plot
 const outW = path(SG.x + SG.w / 2, SG.y + SG.h).L(SG.x + SG.w / 2, PLOT.y - 30).done();
 
@@ -349,7 +350,7 @@ function buildBoardLayer(scale) {
   for (let s = Math.ceil(main.marks.meshIn); s <= main.marks.meshOut; s++) b.lineTo(main.X[s], main.Y[s]);
   b.strokeStyle = "#5a3a1c"; b.lineWidth = 10; b.stroke();
   b.strokeStyle = COL.copper; b.lineWidth = 7; b.stroke();
-  // eroded section with a jagged notch in one side; the trace is narrowed, not cut
+  // damaged section with a jagged notch in one side; the trace is narrowed, not cut
   drawNotch(b);
   boardLayer = c;
 }
@@ -407,8 +408,8 @@ function draw() {
   const tTrigEmit = T_TRIG, tStrobeEmit = tau;
   const tgGlow = Math.max(g(t - tTrigEmit, 0.12), g(t - tStrobeEmit, 0.12));
   box(TG, "timing generator", "", { col: COL.trig, a: tgGlow });
-  label("trigger", 106, TG.y + TG.h + 14);
-  label("trigger", 20, 250);
+  label("trigger", 106, (PG.y + PG.h + TG.y) / 2);
+  label("trigger", 106, (TG.y + TG.h + SPG.y) / 2);
   label("strobe", SPG.x + SPG.w + 6, SG.y + SG.h / 2 - 12);
   box(SPG, "pulse generator", "", { col: COL.strobe, a: g(t - tau - strobe.marks.spgIn / PX_PER_NS, 0.12) });
   const pgGlow = g(t - T_LAUNCH, 0.12);
@@ -470,15 +471,15 @@ function draw() {
   label("sampled value → slow ADC", SG.x + SG.w / 2 + 10, SG.y + SG.h + 40);
 
   // ---- timing readout under timing generator
-  label(`strobe delay τ = ${tau.toFixed(2)} ns`, TG.x + TG.w + 14, TG.y + 22, { col: `rgb(${COL.strobe})`, font: "600 13px sans-serif" });
-  label(`sample ${k + 1} / ${nPts},  cycle ${cyc + 1}`, TG.x + TG.w + 14, TG.y + 42);
+  label(`strobe delay τ = ${tau.toFixed(2)} ns`, 30, 30, { col: `rgb(${COL.strobe})`, font: "600 13px sans-serif" });
+  label(`sample ${k + 1} / ${nPts},  cycle ${cyc + 1}`, 30, 50);
 
   drawInset();
   drawPlot(tau, t);
   drawLegend();
 }
 
-// Magnified view of the eroded trace section, with zoom lines to the real spot
+// Magnified view of the damaged trace section, with zoom lines to the real spot
 function drawInset() {
   const S = ZOOM_SRC, Dd = ZOOM_DST, k = Dd.w / S.w;
   const ZC = "rgba(233,217,168,0.75)";
@@ -501,7 +502,7 @@ function drawInset() {
   drawNotch(ctx);
   ctx.restore();
   ctx.strokeStyle = ZC; ctx.lineWidth = 1.5; ctx.strokeRect(Dd.x, Dd.y, Dd.w, Dd.h);
-  label("eroded trace (magnified)", Dd.x, Dd.y - 12, { col: "#e9d9a8", font: "600 13px sans-serif" });
+  label("damaged trace (magnified)", Dd.x, Dd.y - 12, { col: "#e9d9a8", font: "600 13px sans-serif" });
   label("jagged notch narrows the trace", Dd.x, Dd.y + Dd.h + 16);
   label("but does not cut it", Dd.x, Dd.y + Dd.h + 32);
 }
