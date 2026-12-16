@@ -5,14 +5,28 @@
 ### 30 minutes
 
 * 30 minutes is what David G. Boak from the US NSA said in 1981 the best secure enclosures could withstand a covert
-  attacker.
+  attacker, less covert much less.
 * If the NSA can't do better, let's not kid ourselves - we won't either.
 * If we can't prevent access to a computer, we can at least penalize it.
 * The priority isn't intrusion prevention anymore, it's intrusion detection.
 
+### Physical Attacks
+
+* Physical attacks can try to probe electrical signals, probe EM fields, inject glitches using electrical probes or
+  lasers 
+* Physical attacks are hard to defend against
+* New attacks being shown all the time
+
+### Physical Access
+
+* Attacker needs electrical contact (electrical), physical proximity (EM), or a line of sight (optical)
+* Probes can be thin needles that fit through small holes
+* Size limited by probe rigidity and hole aspect ratio
+* You can drill a 50 µm hole, just not very deep. Usually, max dia/depth 1:10
+
 ### Intrusion detection and tamper response
 
-* To discourage attacks, we're looking for electronic tamper sensors.
+* To discourage physical attacks, we're looking for electronic tamper sensors.
 * Tamper sensor triggers tamper response
     * alarm bell
     * calling the police
@@ -50,6 +64,8 @@ An 1866 patent already introduces the meandering trace layout used in today's se
 * Sensing evolved with the proliferation of digital electronics
 > [!NOTE]
 > FIXME: screenshot of 1950ies era printed circuit mesh patent
+* Callback to boak: Boak stated the NSA knew of mesh foils since mid-60ies
+* Price came down from 430 k€ to 1500 € (inflation adjusted)
 
 ### Recent History
 
@@ -61,7 +77,7 @@ An 1866 patent already introduces the meandering trace layout used in today's se
 
 ### Sensing Approaches
 
-* In the 1800s, we started with galvanometers and wheatstobe bridges
+* In the 1800s, we started with galvanometers and wheatstone bridges
 * Galvanometers have become comparators, but overall we're still just sensing continuity and maybe resistance
 > [!NOTE]
 > FIXME: pic of 1800s galvanometer AND pic of modern mesh, maybe IBM?
@@ -108,6 +124,19 @@ An 1866 patent already introduces the meandering trace layout used in today's se
 > [!NOTE]
 > Illustration of TDR
 
+### Side note: Equivalent-Time Sampling
+
+* Key observation: TDR signals are *fast* (nanoseconds per meter)
+* Directly digitizing needs a stupid fast ADC and chonky FPGA. Veeeery expensive!
+* Thus, we use Equivalent-Time Sampling
+* Only take *one* measurement for every stimulus
+* Change when you take that one measurement
+
+### Equivalent-Time Sampling
+
+> [!NOTE]
+> Illustration of ETS
+
 ### How to Build a TDR
 
 * A TDR consists of:
@@ -122,13 +151,59 @@ An 1866 patent already introduces the meandering trace layout used in today's se
 
 ### Making fast edges
 
+* We don't need pulses, an edge is enough
+* In a mesh, 1 ns corresponds to ~15 cm
+    * Thus, we want edges sub-1 ns
+* Modern digital circuits are *fast*
+* Simple low-voltage CMOS outputs are often sub-1 ns risetime
+* We tested a few options, and a straight FPGA IO pin was in the 200-300 ps range, so 3-5 cm spatial resolution
+
 ### Generating Timing
+
+* A TDR sends *stimulus*, then samples with *strobe*
+* Strobe needs picosecond-scale adjustable delay
+* Surprisingly easy to build: Delay of logic gates is proportional to supply voltage
+    * We tried this, it works
+* Easier way: Ready-made peripheral
+    * STM32 F3/G4 HRTIM (not: H5/H7 HRTIM!)
+    * Xilinx US+ ODELAY
+    * Gowin GW1NZ ODELAY (?!!)
 
 ### Coupling Signals
 
+* We need to couple the strobe into the mesh
+* We ned to couple echoes from the mesh into the sampler
+* Conventional: Circulator or directional coupler
+* We don't care if the sampler sees the strobe
+* Three resistors do the job. Lossy, but who cares, just make the stimulus LOUDER
+
+> [!NOTE]
+> directional coupler image (two to choose from, wm commons, attribute!)
+
 ### Fast Sampling: Making Pulses from Edges
 
+* Stimulus needs an edge, but sampling needs a pulse
+* Even slow logic makes fast edges these days, but not short pulses
+* Solution: Clip Line
+
+![Tektronix Circuit Concepts: Sampling Oscilloscope Circuits, part no. 062-1172-00, p. 77, Fig. 3-4, "3S1 Gate Generators"](tek-clip-line.svg)
+
 ### Fast Sampling Gates
+
+* With a fast pulse, all you need to sample is a fast diode
+* RF schottkies are cheap and plenty fast
+* BAT15-04W for instance goes past 10 GHz for 0.35 €
+
+### Putting it all together
+
+> [!NOTE]
+> Pic of HW rev 1 (testbennch), rev 2 (yanartas warp)
+
+### Results: Broken or shorted traces
+
+### Results: Advanced attacks
+
+### Results: PUF
 
 ## Make Your Own
 
@@ -141,10 +216,6 @@ An 1866 patent already introduces the meandering trace layout used in today's se
     * A chonky microcontroller
 
 ### The Ashen Project
-
-### Ashen Firmware
-
-### Yanartas Hardware
 
 ### Designing meshes
 
@@ -191,6 +262,13 @@ An 1866 patent already introduces the meandering trace layout used in today's se
 > [!NOTE]
 > illustration: pillowbox detail photo
 
+### Conclusion
+
+* In 1870, banks had bitumen-insulated wires in vault walls
+* In 1980, the NSA had a 1500 € mesh membrane
+* Since 2000, large corporations can buy rackmount HSMs
+* Now, you can build your own mesh for 150 €
+
 ### Outlook
 
 * Sensing hardware is WIP right now
@@ -201,5 +279,4 @@ An 1866 patent already introduces the meandering trace layout used in today's se
 ### Questions?
 
 * ashen@jaseg.de
-
 
