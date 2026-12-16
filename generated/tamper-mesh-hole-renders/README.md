@@ -18,6 +18,6 @@ matte mask surface, ragged hole walls and a chipped, chamfered mask rim at drill
 ## Files
 - `mesh_geom.py` – Kimesh-style layout (random DFS tree, offset contours, small outer-corner chamfers)
 - `scene3.py` – Blender scene and render: `python3 scene3.py <case> <view> <out.png> [samples] [res_x]`
-- `render_all.sh` – renders all five images into `renders/`
+- `render_all.sh` – renders the four images (top and section for each case) into `renders/`
 
 Needs `pip install bpy mapbox_earcut triangle shapely scipy` (tested with bpy 5.3.1, CPU).
