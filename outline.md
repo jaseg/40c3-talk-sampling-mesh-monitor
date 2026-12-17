@@ -2,7 +2,11 @@
 
 ## Intro
 
-### 30 minutes
+### 30 Minutes
+
+![](boak-crop.svg)
+
+### 30 Minutes
 
 * 30 minutes is what David G. Boak from the US NSA said in 1981 the best secure enclosures could withstand a covert
   attacker, less covert much less.
@@ -10,12 +14,17 @@
 * If we can't prevent access to a computer, we can at least penalize it.
 * The priority isn't intrusion prevention anymore, it's intrusion detection.
 
+![](boak-title.svg)
+
 ### Physical Attacks
 
 * Physical attacks can try to probe electrical signals, probe EM fields, inject glitches using electrical probes or
   lasers 
 * Physical attacks are hard to defend against
 * New attacks being shown all the time
+
+> [!NOTE]
+> requested permission to use photos by the folks at https://tee.fail 2026-12-17
 
 ### Physical Access
 
@@ -72,8 +81,8 @@ An 1866 patent already introduces the meandering trace layout used in today's se
 * HSMs are often said to use meshes, but they only really do at FIPS-140-\[23] Level 4!
 * Today, payment terminals are the single most widespread application
 * Some security ICs have meshes, but no active tamper response
-> [!NOTE]
-> FIXME: Photo of taken apart payment terminal
+
+![](photo-mesh-utimaco.jpg)
 
 ### Sensing Approaches
 
@@ -100,8 +109,8 @@ An 1866 patent already introduces the meandering trace layout used in today's se
     * Impossible to detect
 * Even using two layers, a 200 um hole only adds ~1.1 mΩ (10 ppm, 2.5 mK)
 
-> [!NOTE]
-> Add illustration of trace pattern with hole
+![](single300_top.png)
+![](double200_section.png)
 
 ### Time-Domain Sensing
 
@@ -121,8 +130,9 @@ An 1866 patent already introduces the meandering trace layout used in today's se
 
 ### Time-Domain Reflectometry
 
+![](tdr-principle-lofi.svg)
 > [!NOTE]
-> Illustration of TDR
+> Illustration of TDR. Branch: claude/tdr-animation
 
 ### Side note: Equivalent-Time Sampling
 
@@ -135,19 +145,20 @@ An 1866 patent already introduces the meandering trace layout used in today's se
 ### Equivalent-Time Sampling
 
 > [!NOTE]
-> Illustration of ETS
+> Illustration of ETS. Branch:  claude/equivalent-time-sampling
 
 ### How to Build a TDR
 
-* A TDR consists of:
+* Recap: To build a TDR, we need:
     * Fast edge gen
     * Coupler
     * Sampler
     * Adjustable phase timing generator
 * Let's explore these components!
 
+![](tdr-principle-lofi.svg)
 > [!NOTE]
-> Block diagram
+> Illustration of TDR. Branch: claude/tdr-animation
 
 ### Making fast edges
 
@@ -169,6 +180,8 @@ An 1866 patent already introduces the meandering trace layout used in today's se
     * Xilinx US+ ODELAY
     * Gowin GW1NZ ODELAY (?!!)
 
+![](pulse_gen_discrete.svg)
+
 ### Coupling Signals
 
 * We need to couple the strobe into the mesh
@@ -179,6 +192,16 @@ An 1866 patent already introduces the meandering trace layout used in today's se
 
 > [!NOTE]
 > directional coupler image (two to choose from, wm commons, attribute!)
+
+### Signal Routing
+
+* TDR signals are high-speed analog RF signals
+* But so are high-speed "digital" signals such as USB, HDMI, DisplayPort etc.
+* We can route TDR signals using parts meant for high-speed digital signals!
+* Measure mesh from both ends
+* Measure several meshes using a single TDR
+
+![](tdr_routing_dark.svg)
 
 ### Fast Sampling: Making Pulses from Edges
 
@@ -196,26 +219,47 @@ An 1866 patent already introduces the meandering trace layout used in today's se
 
 ### Putting it all together
 
-> [!NOTE]
-> Pic of HW rev 1 (testbennch), rev 2 (yanartas warp)
+![](pic_board_setup_2_small.jpg)
+
+### Experiment Results
+
+![](plot-corr-example.png)
 
 ### Results: Broken or shorted traces
 
+![](plot-corr-interrupt.png)
+![](plot-corr-short.png)
+)
 ### Results: Advanced attacks
 
-### Results: PUF
+![](plot-corr-iron.png)
+![](plot-corr-probe.png)
+![](plot-corr-wire.png)
+
+### Results: Minimal Patches
+
+![](plot-corr-patch.png)
+
+### Results: Distinguishing Copies
+
+![](plot-corr-puf.png)
 
 ## Make Your Own
 
-### Make your own!
+### The Ashen Project
+
+* In the Ashen project, I have built firmware and linux support for mesh monitoring and fast RAM deletion
+* Part of that is the Yanartas HSM hardware platform
+* Funded by Prototype Fund (software) and nlnet (hardware)
+* You can use Ashen firmware and kernel drivers, and Yanartas hardware as a base for your own desings
+
+### Make Your Own!
 
 * What you'll need:
     * A mesh
     * A monitoring circuit
     * A continuous power supply
     * A chonky microcontroller
-
-### The Ashen Project
 
 ### Designing meshes
 
@@ -226,8 +270,10 @@ An 1866 patent already introduces the meandering trace layout used in today's se
 * Then mesh trace layout approach
 * Don't forget to account for cabling to the outside world!
 
-> [!NOTE]
-> illustration: mesh survey paper photos
+![](photo-mesh-1.jpg)
+![](photo-mesh-2.jpg)
+![](photo-mesh-3.jpg)
+![](photo-mesh-4.jpg)
 
 ### Dealing with Corners and Edges
 
@@ -237,8 +283,7 @@ An 1866 patent already introduces the meandering trace layout used in today's se
 * Easy with FPC, harder with PCB
 * shout-out inertial HSM approach for rigid PCBs
 
-> [!NOTE]
-> illustration: mesh survey paper photos
+![](mesh-wrap-annotated.svg)
 
 ### Yanartas Pillowbox Generator
 
@@ -247,26 +292,23 @@ An 1866 patent already introduces the meandering trace layout used in today's se
 * There's a (slopcoded, beware!) design tool
 * Or you can draw your own, it's not that difficult. Just make paper mockups!
 
-> [!NOTE]
-> illustration: pillowbox prototype photo
+![](pillowbox.jpg)
 
 ### Isotropic Meshes with YPG
 
-* Observation: Kimesh ortho doesn't reach edges very well
-* Error up to one grid cell, average 0.5 cells
+* Observation: conventional orthogonal layouts doesn't reach edges very well
 * Solution: Use simulated annealing to make mesh cells conform to outlines better
 * Based on https://inria.hal.science/hal-03185200/file/ClosedSpaceFillingCurve.pdf
 * Integrated into yanartas-pillowbox tool
 * Keeps mesh from crossing fold lines
 
-> [!NOTE]
-> illustration: pillowbox detail photo
+![](pillowbox-mesh.jpg)
 
 ### Conclusion
 
-* In 1870, banks had bitumen-insulated wires in vault walls
+* In 1870, you could get a bank vault with mesh walls (200 000 €) 
 * In 1980, the NSA had a 1500 € mesh membrane
-* Since 2000, large corporations can buy rackmount HSMs
+* Since 2000, large corporations can buy rackmount HSMs for > 20 000 €
 * Now, you can build your own mesh for 150 €
 
 ### Outlook
@@ -275,6 +317,9 @@ An 1866 patent already introduces the meandering trace layout used in today's se
 * Have a look at ashen for secure monitoring firmware
 * rpi CM5 enclosure based on yanartas-pillowbox WIP
 * Crowdfunding run spring 2027
+* Have an application? Want to build your own hardware? Other ideas? Let's collaborate!
+
+![](board_warp.jpg)
 
 ### Questions?
 
