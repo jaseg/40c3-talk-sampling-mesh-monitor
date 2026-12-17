@@ -22,6 +22,7 @@ from shapely.ops import unary_union
 from scipy.ndimage import gaussian_filter, map_coordinates
 from mathutils import Vector
 from mesh_geom import kimesh_tree, contour_traces, find_hole_site, polys
+from copper_etch import EtchedLayer
 
 case, view, out = sys.argv[1], sys.argv[2], sys.argv[3]
 SAMPLES = int(sys.argv[4]) if len(sys.argv) > 4 else 128
@@ -89,6 +90,14 @@ def mesh_layer(origin):
 cu_top_full = mesh_layer((0.0, 0.0))
 cu_bot_full = mesh_layer((0.15, 0.15)) if DOUBLE else None   # half-pitch offset, other side
 
+# etched copper: trapezoidal flanks, ragged foot, bites/spurs, drill burr at the hole rim
+cu_top = EtchedLayer(cu_top_full, big.bounds, CU_T, seed=31)
+cu_top.add_drill_burr(hx, hy, R + 0.001, seed=32)
+cu_bot = None
+if DOUBLE:
+    cu_bot = EtchedLayer(cu_bot_full, big.bounds, CU_T, seed=33)
+    cu_bot.add_drill_burr(hx, hy, R + 0.001, seed=34, height=0.003)
+
 # ---------------------------------------------------------------- mesh helpers
 def new_object(name, verts, faces, mats, materials, smooth=None):
     me = bpy.data.meshes.new(name)
@@ -132,7 +141,7 @@ def extrude(geom, z0, z1, name, materials, m_side, cap_mat):
     return new_object(name, verts, faces, mats, materials)
 
 
-def mask_solid(cu_full, hole_poly, rm, z_base, sign, name, materials, seed):
+def mask_solid(cu, hole_poly, rm, z_base, sign, name, materials, seed):
     """Conformal LPI mask as a closed solid. Top surface is a levelled liquid film:
     S = smoothmax(T_FIELD + K*blur(copper height), copper height + T_EDGE),
     then a ragged ~45 deg chamfer where the drill flaked the cured mask off the hole rim."""
@@ -141,7 +150,7 @@ def mask_solid(cu_full, hole_poly, rm, z_base, sign, name, materials, seed):
     x0, y0, x1, y1 = big.bounds
     xs = np.arange(x0, x1 + dx, dx); ys = np.arange(y0, y1 + dx, dx)
     X, Y = np.meshgrid(xs, ys, indexing="ij")
-    h = shapely.contains_xy(cu_full, X, Y).astype(np.float64) * CU_T if cu_full is not None else np.zeros_like(X)
+    h = cu.height(X, Y).astype(np.float64) if cu is not None else np.zeros_like(X)
     b = gaussian_filter(h, SIGMA / dx)
     a1 = T_FIELD + K_LEVEL * b
     a2 = h + T_EDGE
@@ -451,10 +460,10 @@ mask_volume(nt, o)
 
 # --- copper
 m_cu_body, nt, o = mat("cu_under_mask")
-nt.links.new(principled(nt, (0.95, 0.58, 0.42), 0.32, trans=0.0, metal=1.0,
+nt.links.new(principled(nt, (0.95, 0.55, 0.36), 0.32, trans=0.0, metal=1.0,
                         normal=noise_bump(nt, 1500.0, 0.25, 0.002)).outputs[0], o.inputs["Surface"])
 m_cu_cut, nt, o = mat("cu_cut")
-nt.links.new(principled(nt, (1.0, 0.64, 0.47), 0.40, trans=0.0, metal=1.0,
+nt.links.new(principled(nt, (0.97, 0.54, 0.32), 0.30, trans=0.0, metal=1.0,
                         normal=noise_bump(nt, 1200.0, 0.4, 0.003, stretch=(1, 1, 10))).outputs[0], o.inputs["Surface"])
 
 # ---------------------------------------------------------------- build objects
@@ -476,16 +485,60 @@ extrude(fr4_keep, 0.0, CORE, "fr4_core", [m_fr4_if, m_fr4_cut, m_fr4_skin], 1, f
 cu_region = region if view != "section" else box(hx - 0.001, hy - CROP, hx + CROP, hy + CROP)
 
 
-def copper_layer(full, hole_poly, z0, z1, name):
-    g = full.intersection(cu_region.difference(hole_poly))
-    extrude(g, z0, z1, name, [m_cu_body, m_cu_cut], 1, lambda x, y, t: 0)
+def copper_solid(layer, hole_poly, z_base, sign, name):
+    """Etched trace as a closed solid: flat foil-side base, top = etched height field.
+    Etched edges taper to a ~0.2 um skirt; drilled and sectioned edges are full-height cut faces."""
+    from collections import Counter
+    foot = layer.footprint()
+    keepc = foot.intersection(cu_region.difference(hole_poly))
+    verts2, segs = [], []
+    for poly in polys(keepc):
+        for ring in [poly.exterior] + list(poly.interiors):
+            c = list(shapely.segmentize(ring, 0.003).coords)[:-1]
+            st = len(verts2)
+            verts2 += c
+            segs += [(st + i, st + (i + 1) % len(c)) for i in range(len(c))]
+    # Steiner rings following the foot edge, so the flank profile is resolved
+    for k in (0.0008, 0.002, 0.0035, 0.0055, 0.008, 0.011, 0.015, 0.020):
+        inset = foot.buffer(-k)
+        P = np.array([pt for p in polys(inset) for r in [p.exterior] + list(p.interiors)
+                      for pt in list(shapely.segmentize(r, 0.003).coords)[:-1]])
+        if len(P):
+            P = P[shapely.contains_xy(keepc.buffer(-0.0004), P[:, 0], P[:, 1])]
+            verts2 += [tuple(p) for p in P]
+    A = {"vertices": np.array(verts2), "segments": np.array(segs)}
+    T = tr.triangulate(A, "pq20a0.00005")
+    V2 = T["vertices"]; F = T["triangles"]
+    cen = V2[F].mean(axis=1)
+    F = F[shapely.contains_xy(keepc, cen[:, 0], cen[:, 1])]
+    pa, pb, pc = V2[F[:, 0]], V2[F[:, 1]], V2[F[:, 2]]
+    cr = (pb[:, 0] - pa[:, 0]) * (pc[:, 1] - pa[:, 1]) - (pb[:, 1] - pa[:, 1]) * (pc[:, 0] - pa[:, 0])
+    F[cr < 0] = F[cr < 0][:, [0, 2, 1]]
+    Hv = np.maximum(layer.height(V2[:, 0], V2[:, 1]), 0.0002)
+    n = len(V2)
+    top = np.column_stack([V2, z_base + sign * Hv])
+    bot = np.column_stack([V2, z_base - sign * layer.tooth_depth(V2[:, 0], V2[:, 1])])   # nodular foil underside
+    verts = np.vstack([top, bot])
+    de = np.vstack([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]])
+    und = Counter(map(tuple, np.sort(de, axis=1)))
+    bnd = [tuple(e) for e in de if und[tuple(sorted(e))] == 1]
+    up = sign > 0
+    faces, mats, smooth = [], [], []
+    for a, b_, c in F:
+        faces.append((a, b_, c) if up else (a, c, b_)); mats.append(0); smooth.append(True)
+    for a, b_, c in F:
+        faces.append((n + a, n + c, n + b_) if up else (n + a, n + b_, n + c)); mats.append(0); smooth.append(False)
+    for a, b_ in bnd:
+        q = (n + a, n + b_, b_, a) if up else (n + b_, n + a, a, b_)
+        faces.append(q); mats.append(1 if min(Hv[a], Hv[b_]) > 0.5 * CU_T else 0); smooth.append(False)
+    return new_object(name, verts, faces, mats, [m_cu_body, m_cu_cut], smooth)
 
 
-copper_layer(cu_top_full, hole_cu_t, CORE + EPS, CORE + CU_T, "cu_L1")
-mask_solid(cu_top_full, hole_mask_t, rm_t, CORE + EPS, +1, "mask_top", [m_mask_top, m_mask_if, m_mask_cut], 21)
+copper_solid(cu_top, hole_cu_t, CORE + EPS, +1, "cu_L1")
+mask_solid(cu_top, hole_mask_t, rm_t, CORE + EPS, +1, "mask_top", [m_mask_top, m_mask_if, m_mask_cut], 21)
 if DOUBLE:
-    copper_layer(cu_bot_full, hole_cu_b, -CU_T, -EPS, "cu_L2")
-mask_solid(cu_bot_full, hole_mask_b, rm_b, -EPS, -1, "mask_bot", [m_mask_top, m_mask_if, m_mask_cut], 22)
+    copper_solid(cu_bot, hole_cu_b, -EPS, -1, "cu_L2")
+mask_solid(cu_bot, hole_mask_b, rm_b, -EPS, -1, "mask_bot", [m_mask_top, m_mask_if, m_mask_cut], 22)
 
 # bench surface well below the board (board on standoffs)
 m_bench, nt, o = mat("bench")
@@ -542,6 +595,8 @@ elif view == "bottom":
 else:
     target = Vector((hx, hy, CORE * 0.5))
     az, el, dist = math.radians(-150), math.radians(20), 3.2
+target += Vector((float(os.environ.get("TX", "0")), float(os.environ.get("TY", "0")), float(os.environ.get("TZ", "0"))))
+cam.lens = 100 * float(os.environ.get("ZOOM", "1"))      # close-up checks
 co.location = target + dist * Vector((math.cos(el) * math.cos(az), math.cos(el) * math.sin(az), math.sin(el)))
 # Black flag over the part of the tent that the mask mirrors into the lens, so the mask keeps
 # its body colour instead of showing a pale reflection of the dome.
