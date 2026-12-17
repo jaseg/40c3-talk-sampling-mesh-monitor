@@ -38,7 +38,7 @@ HOLE_D = 0.200 if DOUBLE else 0.300
 T_FIELD = 0.022    # mask thickness on bare laminate far from copper
 K_LEVEL = 0.85     # how much of the copper step survives levelling
 SIGMA = 0.016      # lateral levelling length (surface tension), mm
-T_EDGE = 0.006     # minimum thickness at copper edges (edge thinning)
+T_EDGE = 0.010     # minimum thickness over copper shoulders (edge coverage spec ~8-10 um)
 
 # ---------------------------------------------------------------- 2D geometry
 edges = kimesh_tree(9, 9, 0.5, seed=7)
@@ -157,6 +157,9 @@ def mask_solid(cu, hole_poly, rm, z_base, sign, name, materials, seed):
     k = 0.004
     S = 0.5 * (a1 + a2 + np.sqrt((a1 - a2) ** 2 + k * k))
     S = gaussian_filter(S, 0.004 / dx)          # surface tension rounds the crease
+    if cu is not None:   # never thinner than ~4 um over a copper shoulder
+        from scipy.ndimage import maximum_filter
+        S = np.maximum(S, maximum_filter(h, size=5) + 0.65 * T_EDGE)
 
     def surf(P):
         Sv = map_coordinates(S, [(P[:, 0] - x0) / dx, (P[:, 1] - y0) / dx], order=1)
@@ -183,6 +186,17 @@ def mask_solid(cu, hole_poly, rm, z_base, sign, name, materials, seed):
             segs += [(s + i, s + (i + 1) % len(c)) for i in range(len(c))]
         for ring in poly.interiors:
             holes.append((hx, hy))
+    # Steiner rings along the copper flanks, so the mask follows each shoulder
+    if cu is not None:
+        foot = cu.footprint()
+        kb = keep.buffer(-0.0005)
+        for k in (-0.016, -0.011, -0.007, -0.0035, -0.001, 0.002, 0.006):
+            off = foot.buffer(k)
+            P = np.array([pt for p in polys(off) for r in [p.exterior] + list(p.interiors)
+                          for pt in list(shapely.segmentize(r, 0.004).coords)[:-1]])
+            if len(P):
+                P = P[shapely.contains_xy(kb, P[:, 0], P[:, 1])]
+                verts2 += [tuple(p) for p in P]
     # Steiner rings just outside the ragged rim so the chamfer is resolved finely
     th = rm[0][::2]; rr = rm[1][::2]
     nseg = len(verts2)
@@ -459,8 +473,8 @@ nt.links.new(principled(nt, rough=0.55, ior=1.50, normal=noise_bump(nt, 400.0, 0
 mask_volume(nt, o)
 
 # --- copper
-m_cu_body, nt, o = mat("cu_under_mask")
-nt.links.new(principled(nt, (0.95, 0.55, 0.36), 0.32, trans=0.0, metal=1.0,
+m_cu_body, nt, o = mat("cu_under_mask")    # micro-etched for mask adhesion: matte, slightly darkened
+nt.links.new(principled(nt, (0.86, 0.47, 0.30), 0.58, trans=0.0, metal=1.0,
                         normal=noise_bump(nt, 1500.0, 0.25, 0.002)).outputs[0], o.inputs["Surface"])
 m_cu_cut, nt, o = mat("cu_cut")
 nt.links.new(principled(nt, (0.97, 0.54, 0.32), 0.30, trans=0.0, metal=1.0,

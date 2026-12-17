@@ -99,6 +99,11 @@ class EtchedLayer:
 
     def footprint(self):
         """Polygon(s) where copper exists (d > 0)."""
+        if getattr(self, "_foot", None) is None:
+            self._foot = self._footprint()
+        return self._foot
+
+    def _footprint(self):
         nx, ny = self.d.shape
         xs = self.x0 + np.arange(nx) * DX
         ys = self.y0 + np.arange(ny) * DX
