@@ -223,13 +223,18 @@ An 1866 patent already introduces the meandering trace layout used in today's se
 
 ### Experiment Results
 
+![](full_plot_term.svg)
+![](fig_drill_mod_shape_new.svg)
+
+### Automatic Detection
+
 ![](plot-corr-example.png)
 
 ### Results: Broken or shorted traces
 
 ![](plot-corr-interrupt.png)
 ![](plot-corr-short.png)
-)
+
 ### Results: Advanced attacks
 
 ![](plot-corr-iron.png)
