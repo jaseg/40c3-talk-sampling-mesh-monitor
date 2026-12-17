@@ -101,7 +101,8 @@ const SPEEDUP_DURATION = 24;                     // over this long
 const ZOOM_DELAY = 0.3;
 const ZOOM_DURATION = 16;
 const TRACE_FADE_DURATION = 8.5;                 // continuous trace fades out while zooming
-const ZOOM_HEADROOM = 1.25;                      // extra roll so no sample ever drifts right
+const ZOOM_HEADROOM = 1.05;                      // leftmost point still rolls left, just
+const ZOOM_BLEND = 4;                            // softness of the switch to the zoom floor
 
 // --------------------------------------------------------------------------
 // Drawing parameters (sizes in 1080p pixels unless marked as units)
@@ -149,6 +150,7 @@ function initialState() {
     seriesStart: Infinity,       // stage 2 on: repeating signal from here
     samplingClock: null,         // seconds since stage 3 began
     zoomClock: null,             // seconds since stage 4 began
+    zoomBaseSpeed: 0,            // screen speed when the zoom started, units/s
     nextSample: Infinity,
     samples: [],                 // {t, positive, negative}
     advanceRequested: false,
@@ -179,14 +181,26 @@ function zoomRate() {
 
 const sinceHoldEnded = () => (S.samplingClock ?? -Infinity) - SAMPLING_HOLD;
 
+/** Roll speed on screen before the zoom, units per second (stage 3 speeds it up). */
+function rollScreenSpeed() {
+  const speedup = 1 + (SAMPLING_SPEEDUP - 1) * smoothstep(sinceHoldEnded() / SPEEDUP_DURATION);
+  return ROLL_SPEED * speedup * UNITS_PER_PERIOD;
+}
+
 /**
  * How fast the newest data moves left, in units per second. A point a
- * distance d left of now moves at screenSpeed - d * zoomRate, so keeping
- * screenSpeed above FRAME_W * zoomRate keeps every visible point rolling left.
+ * distance d left of now moves at screenSpeed - d * zoomRate, so every visible
+ * point keeps rolling left as long as screenSpeed stays above FRAME_W * zoomRate.
+ *
+ * During the zoom the speed is held at its value from when the zoom started,
+ * and only rises where needed to stay above that floor (a soft maximum of the
+ * two). Once the zoom is over the floor is gone, so the roll ends at exactly the
+ * on-screen speed it had before.
  */
 function screenSpeed() {
-  const speedup = 1 + (SAMPLING_SPEEDUP - 1) * smoothstep(sinceHoldEnded() / SPEEDUP_DURATION);
-  return ROLL_SPEED * speedup * UNITS_PER_PERIOD + ZOOM_HEADROOM * FRAME_W * zoomRate();
+  if (S.zoomClock === null) return rollScreenSpeed();
+  const floor = ZOOM_HEADROOM * FRAME_W * zoomRate();
+  return (S.zoomBaseSpeed ** ZOOM_BLEND + floor ** ZOOM_BLEND) ** (1 / ZOOM_BLEND);
 }
 
 const zoomFade = () =>
@@ -209,6 +223,7 @@ function enterNextStage(n) {
       S.nextSample = n + TEXT_START_PHASE - DELTA / 2;
       break;
     case 3:
+      S.zoomBaseSpeed = rollScreenSpeed();
       S.zoomClock = 0;
       break;
     case 4:
