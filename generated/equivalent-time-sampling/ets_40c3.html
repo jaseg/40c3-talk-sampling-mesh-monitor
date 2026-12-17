@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Equivalent-time sampling — 40C3</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0d1117; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<script>
+/*
+ * Equivalent-time sampling, illustrated with the "40C3" glyph trace.
+ * A canvas port of ets_40c3.py (manim).
+ *
+ * Four stages; each runs on in its own steady state until you click
+ * (or press Space, →, or Page Down, as presentation clickers do):
+ *   1  one "40C3" burst scrolls by, every 5 periods
+ *   2  the signal repeats with period T
+ *   3  one sample per cycle, every T + Δ; the dots ride along
+ *   4  the t axis compresses until the dots rebuild "40C3"
+ * After stage 4 a click starts over.
+ *
+ * A requested change of stage waits for the next period boundary, when the
+ * right edge (now) sits in the gap between two signals.
+ */
+"use strict";
+
+// --------------------------------------------------------------------------
+// Signal data: one period of the trace, 1 em of idle padding on each side
+// --------------------------------------------------------------------------
+const DATA = {"positive":[87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,111,113,114,116,118,119,121,122,124,125,127,128,130,131,133,134,136,137,139,140,142,143,145,146,148,149,151,152,154,155,157,158,160,161,163,164,166,167,169,170,172,173,175,176,178,179,181,182,184,185,187,188,190,192,193,195,196,198,199,201,202,204,205,207,208,210,211,213,214,216,217,219,220,222,223,225,226,228,229,231,232,234,235,237,238,240,241,243,244,246,247,249,250,252,253,255,256,258,259,261,262,264,265,267,269,270,272,273,275,276,278,279,281,282,284,285,287,288,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,289,289,289,289,289,289,289,289,289,289,289,289,289,289,289,289,288,288,288,288,288,288,288,288,288,288,288,288,288,288,288,288,287,287,287,287,287,287,287,287,287,287,287,287,287,287,287,287,286,286,286,286,286,286,286,286,286,286,286,286,286,286,286,286,285,285,285,285,285,285,285,285,285,285,285,285,285,285,285,285,284,284,116,116,116,116,116,116,116,116,116,116,116,116,116,116,116,116,116,116,116,116,116,116,116,116,116,116,116,116,116,116,116,116,116,116,116,87,87,87,87,87,87,87,87,87,87,87,87,159,173,182,189,196,201,206,210,214,217,220,223,226,229,231,234,236,238,240,242,243,245,247,248,250,251,252,254,255,256,257,259,260,261,262,263,264,265,265,266,267,268,269,270,270,271,272,272,273,274,274,275,276,276,277,277,278,278,279,279,280,280,280,281,281,282,282,282,283,283,283,284,284,284,285,285,285,285,286,286,286,286,287,287,287,287,287,288,288,288,288,288,288,288,289,289,289,289,289,289,289,289,289,289,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,289,289,289,289,289,289,289,289,289,289,289,288,288,288,288,288,288,287,287,287,287,287,286,286,286,286,286,285,285,285,284,284,284,284,283,283,283,282,282,281,281,281,280,280,279,279,278,278,277,277,276,275,275,274,274,273,272,271,271,270,269,268,267,266,266,265,264,262,261,260,259,258,257,255,254,253,251,250,248,246,244,242,240,238,236,233,231,228,225,221,217,213,208,203,197,190,180,166,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,156,167,175,181,186,190,194,198,201,204,207,209,212,214,217,219,221,223,225,227,229,230,232,233,235,237,238,239,241,242,244,245,246,247,248,250,251,252,253,254,255,256,257,258,259,260,260,261,262,263,264,264,265,266,267,267,268,269,269,270,271,271,272,273,273,274,274,275,275,276,276,277,277,278,278,279,279,280,280,280,281,281,282,282,282,283,283,283,284,284,284,284,285,285,285,286,286,286,286,286,287,287,287,287,287,288,288,288,288,288,288,289,289,289,289,289,289,289,289,289,289,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,289,289,289,289,289,289,289,289,289,289,288,288,288,288,288,288,288,287,287,287,287,287,287,286,286,286,286,286,285,285,285,285,284,284,284,284,283,283,283,283,282,282,282,281,281,281,281,280,280,280,279,279,279,278,278,278,277,277,277,276,276,276,275,275,275,274,274,274,273,273,272,272,272,271,271,270,270,270,269,269,268,40,38,37,35,87,87,87,87,87,87,87,87,87,87,87,87,18,20,23,26,29,31,34,37,273,273,274,274,274,274,275,275,275,276,276,276,277,277,277,277,278,278,278,278,279,279,279,280,280,280,280,281,281,281,281,281,282,282,282,282,283,283,283,283,283,284,284,284,284,284,284,285,285,285,285,285,286,286,286,286,286,286,287,287,287,287,287,287,287,288,288,288,288,288,288,288,288,288,289,289,289,289,289,289,289,289,289,289,289,289,289,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,289,289,289,289,289,289,289,289,289,289,289,288,288,288,288,288,288,288,287,287,287,287,287,286,286,286,286,286,285,285,285,285,284,284,284,284,283,283,283,282,282,282,282,281,281,280,280,280,279,279,278,278,277,277,276,276,275,275,274,274,273,272,272,271,270,269,269,268,267,266,265,264,263,262,261,260,259,257,256,254,253,251,249,247,245,242,239,235,228,111,108,105,100,94,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87],"negative":[87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,106,99,92,85,78,71,64,57,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,87,87,87,87,87,87,87,87,87,87,87,87,122,107,99,92,86,81,76,72,68,65,62,59,56,54,51,49,47,45,43,41,39,38,36,35,33,32,31,29,28,27,26,25,24,23,22,21,20,19,18,17,16,15,15,14,13,13,12,11,11,10,9,9,8,8,7,7,6,6,5,5,4,4,4,3,3,2,2,2,1,1,1,0,0,0,0,-1,-1,-1,-1,-2,-2,-2,-2,-2,-3,-3,-3,-3,-3,-3,-4,-4,-4,-4,-4,-4,-4,-4,-4,-4,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-4,-4,-4,-4,-4,-4,-4,-4,-4,-3,-3,-3,-3,-3,-3,-2,-2,-2,-2,-2,-1,-1,-1,-1,0,0,0,0,1,1,1,2,2,2,3,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,12,12,13,14,15,15,16,17,18,19,19,20,21,22,23,24,25,27,28,29,30,31,33,34,35,37,38,40,42,43,45,47,49,51,54,56,58,61,64,67,70,74,78,82,86,91,97,105,113,128,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,125,114,106,101,96,91,87,84,81,78,75,72,70,67,65,63,61,59,57,55,54,52,50,49,47,46,44,43,42,40,39,38,36,35,34,33,32,31,30,29,28,27,26,25,24,23,22,21,21,20,19,18,18,17,16,15,15,14,13,13,12,12,11,11,10,9,9,8,8,7,7,6,6,6,5,5,4,4,3,3,3,2,2,2,1,1,1,0,0,0,-1,-1,-1,-1,-2,-2,-2,-2,-2,-3,-3,-3,-3,-3,-4,-4,-4,-4,-4,-4,-4,-4,-4,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-4,-4,-4,-4,-4,-4,-4,-4,-4,-3,-3,-3,-3,-3,-3,-2,-2,-2,-2,-2,-1,-1,-1,-1,0,0,0,0,1,1,1,2,2,2,2,3,3,3,4,4,4,5,5,6,6,6,7,7,7,8,8,9,9,10,10,11,11,11,12,12,13,13,14,14,15,15,16,17,17,18,18,19,19,20,21,21,22,22,23,24,24,25,26,26,27,28,28,29,30,30,31,32,33,33,34,35,87,87,87,87,87,87,87,87,87,87,87,87,17,16,16,15,15,14,14,13,13,12,12,12,11,11,10,10,10,9,9,9,8,8,7,7,7,6,6,6,5,5,5,5,4,4,4,3,3,3,3,2,2,2,2,1,1,1,1,0,0,0,0,0,-1,-1,-1,-1,-1,-2,-2,-2,-2,-2,-2,-3,-3,-3,-3,-3,-3,-3,-3,-4,-4,-4,-4,-4,-4,-4,-4,-4,-4,-4,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-5,-4,-4,-4,-4,-4,-4,-4,-4,-4,-4,-4,-3,-3,-3,-3,-3,-3,-3,-2,-2,-2,-2,-2,-2,-1,-1,-1,-1,-1,0,0,0,0,1,1,1,1,2,2,2,3,3,3,3,4,4,4,5,5,6,6,6,7,7,8,8,8,9,9,10,10,11,11,12,13,13,14,14,15,15,16,17,17,18,19,19,20,21,22,23,23,24,25,26,27,28,29,30,31,32,34,35,36,37,39,40,42,43,45,47,49,51,53,56,59,63,68,75,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87,87],"idle":87};
+const POSITIVE = DATA.positive;           // top edge of the glyphs, px
+const NEGATIVE = DATA.negative;           // bottom edge of the glyphs, px
+const IDLE = DATA.idle;
+const PX_PER_PERIOD = POSITIVE.length;
+
+const inked = POSITIVE.map((p, i) => p !== IDLE || NEGATIVE[i] !== IDLE);
+const TEXT_START_PX = inked.indexOf(true);
+const TEXT_WIDTH_PX = inked.lastIndexOf(true) - TEXT_START_PX + 1;
+const TEXT_START_PHASE = TEXT_START_PX / PX_PER_PERIOD;
+const POSITIVE_MAX = Math.max(...POSITIVE);
+const NEGATIVE_MIN = Math.min(...NEGATIVE);
+
+// --------------------------------------------------------------------------
+// Look
+// --------------------------------------------------------------------------
+const COLOR = {
+  background: "#0d1117",
+  positive: "#e4572e",
+  negative: "#2e86ab",
+  sample: "#f2c14e",
+  grid: "#21262d",
+  label: "#c9d1d9",
+  tick: "#6e7681",
+  axis: "#30363d",
+};
+const FONT = "Inter, system-ui, -apple-system, 'Segoe UI', sans-serif";
+
+// --------------------------------------------------------------------------
+// Geometry (scene units, 16:9 frame 8 units tall, as in manim)
+// --------------------------------------------------------------------------
+const FRAME_H = 8;
+const FRAME_W = FRAME_H * 16 / 9;
+const X_NOW = FRAME_W / 2;                       // newest data enters at the right edge
+const TEXT_WIDTHS_ON_SCREEN = 5;
+const UNITS_PER_PX = FRAME_W / (TEXT_WIDTHS_ON_SCREEN * TEXT_WIDTH_PX);   // 1:1 aspect
+const UNITS_PER_PERIOD = UNITS_PER_PX * PX_PER_PERIOD;
+const Y_CENTER_PX = (POSITIVE_MAX + NEGATIVE_MIN) / 2;
+const TRACE_SEPARATION_PX = 0.1 * (POSITIVE_MAX - NEGATIVE_MIN);
+const SHIFT_PX = { positive: TRACE_SEPARATION_PX / 2, negative: -TRACE_SEPARATION_PX / 2 };
+const toY = px => (px - Y_CENTER_PX) * UNITS_PER_PX;
+
+const GRID_DIVISIONS = 10;                       // across the width; cells are square
+const GRID_STEP = FRAME_W / GRID_DIVISIONS;
+const GRID_ROWS = Math.floor(FRAME_H / 2 / GRID_STEP);
+const AXIS_Y = -GRID_ROWS * GRID_STEP;           // lowest grid line doubles as the time axis
+const TICK_LENGTH = 0.12;                        // tick marks hang below the axis
+const TICK_LABEL_TOP = AXIS_Y - TICK_LENGTH - 0.08;
+const PLOT_TOP = FRAME_H / 2;                    // grid and sample markers span axis → top
+
+// --------------------------------------------------------------------------
+// Time and sampling (signal time t is in periods T)
+// --------------------------------------------------------------------------
+const TEXT_WIDTH_NS = 10;                        // physical width of one "40C3"
+const PERIOD_NS = TEXT_WIDTH_NS * PX_PER_PERIOD / TEXT_WIDTH_PX;
+const BURST_EVERY = 5;                           // stage 1: one burst per 5 periods
+
+const DELTA = 1 / 100;                           // Δ
+const SAMPLE_INTERVAL = 1 + DELTA;               // T + Δ
+const EQUIVALENT_TIME_SCALE = DELTA / SAMPLE_INTERVAL;   // 1/101
+
+const ROLL_SPEED = 0.5;                          // periods per second before the speed-up
+const SAMPLING_HOLD = 7;                         // s at full brightness and speed in stage 3
+const DIM_DURATION = 3;                          // then the trace dims to half
+const SAMPLING_SPEEDUP = 2.5;                    // while the roll speeds up this much
+const SPEEDUP_DURATION = 24;                     // over this long
+const ZOOM_DELAY = 0.3;
+const ZOOM_DURATION = 16;
+const TRACE_FADE_DURATION = 8.5;                 // continuous trace fades out while zooming
+const ZOOM_HEADROOM = 1.25;                      // extra roll so no sample ever drifts right
+
+// --------------------------------------------------------------------------
+// Drawing parameters (sizes in 1080p pixels unless marked as units)
+// --------------------------------------------------------------------------
+const TRACE_WIDTH = 2.5;
+const MARKER_WIDTH = 3;
+const MARKER_LIFETIME = 3;                       // periods
+const MAX_MARKERS = 6;
+const DOT_RADIUS = [0.06, 0.025];                // units: on the live trace, after the zoom
+const DOT_RIM = 3;
+const GRID_WIDTH = 1.5;
+const TICK_FONT_SIZE = 30;
+const LEGEND_FONT_SIZE = 40;
+
+// Vertical grid lines at round times before "now", from a 1-5 sequence. Each
+// level fades in as its lines spread out and fades out as they crowd together
+// (spacing in grid cells); lines shared by several levels use the strongest.
+const TIME_GRID_LEVELS_NS = [5, 10, 50, 100, 500, 1000, 5000];
+const LINE_FADE_CELLS = [0.25, 0.5];
+const LABEL_FADE_CELLS = [0.75, 0.98];
+const LABEL_EDGE_FADE = 0.3;                     // units: labels fade in from the left edge
+
+// --------------------------------------------------------------------------
+// Helpers
+// --------------------------------------------------------------------------
+const clamp01 = u => Math.min(1, Math.max(0, u));
+const smoothstep = u => { u = clamp01(u); return u * u * (3 - 2 * u); };
+const fadeIn = (value, [lo, hi]) => smoothstep((value - lo) / (hi - lo));
+const lerp = ([a, b], u) => a + (b - a) * u;
+
+function formatTime(ns) {
+  if (ns === 0) return "0";
+  const [value, unit] = Math.abs(ns) >= 1000 ? [ns / 1000, "µs"] : [ns, "ns"];
+  return `${+value.toFixed(3)} ${unit}`.replace("-", "−");
+}
+
+// --------------------------------------------------------------------------
+// Animation state
+// --------------------------------------------------------------------------
+function initialState() {
+  return {
+    stage: 1,
+    t: 0,                        // signal time at the right edge (now), periods
+    burstOrigin: 0,              // stage 1 bursts start at periods origin + 1 + 5k
+    seriesStart: Infinity,       // stage 2 on: repeating signal from here
+    samplingClock: null,         // seconds since stage 3 began
+    zoomClock: null,             // seconds since stage 4 began
+    nextSample: Infinity,
+    samples: [],                 // {t, positive, negative}
+    advanceRequested: false,
+  };
+}
+let S = initialState();
+
+function signal(t) {
+  const period = Math.floor(t);
+  const column = Math.min(Math.floor((t - period) * PX_PER_PERIOD), PX_PER_PERIOD - 1);
+  const burst = ((period - S.burstOrigin) % BURST_EVERY + BURST_EVERY) % BURST_EVERY === 1;
+  const on = t >= S.seriesStart || burst;
+  return on ? [POSITIVE[column], NEGATIVE[column]] : [IDLE, IDLE];
+}
+
+const zoomProgress = () =>
+  S.zoomClock === null ? 0 : smoothstep((S.zoomClock - ZOOM_DELAY) / ZOOM_DURATION);
+
+/** Time-axis scale, units per period: 1:1 falling to 1:101 during the zoom. */
+const unitsPerPeriod = () => UNITS_PER_PERIOD * EQUIVALENT_TIME_SCALE ** zoomProgress();
+
+/** -d/dt of ln(unitsPerPeriod): how fast the axis is compressing. */
+function zoomRate() {
+  if (S.zoomClock === null) return 0;
+  const u = clamp01((S.zoomClock - ZOOM_DELAY) / ZOOM_DURATION);
+  return -Math.log(EQUIVALENT_TIME_SCALE) * 6 * u * (1 - u) / ZOOM_DURATION;
+}
+
+const sinceHoldEnded = () => (S.samplingClock ?? -Infinity) - SAMPLING_HOLD;
+
+/**
+ * How fast the newest data moves left, in units per second. A point a
+ * distance d left of now moves at screenSpeed - d * zoomRate, so keeping
+ * screenSpeed above FRAME_W * zoomRate keeps every visible point rolling left.
+ */
+function screenSpeed() {
+  const speedup = 1 + (SAMPLING_SPEEDUP - 1) * smoothstep(sinceHoldEnded() / SPEEDUP_DURATION);
+  return ROLL_SPEED * speedup * UNITS_PER_PERIOD + ZOOM_HEADROOM * FRAME_W * zoomRate();
+}
+
+const zoomFade = () =>
+  S.zoomClock === null ? 1 : 1 - smoothstep((S.zoomClock - ZOOM_DELAY) / TRACE_FADE_DURATION);
+const traceOpacity = () => (1 - 0.5 * smoothstep(sinceHoldEnded() / DIM_DURATION)) * zoomFade();
+
+// --------------------------------------------------------------------------
+// Stages
+// --------------------------------------------------------------------------
+/** Switch to the next stage at period boundary n (right edge between signals). */
+function enterNextStage(n) {
+  S.advanceRequested = false;
+  switch (S.stage) {
+    case 1:
+      S.seriesStart = n;
+      break;
+    case 2:
+      S.samplingClock = 0;
+      // First sample half a step before the "4", the second one on it.
+      S.nextSample = n + TEXT_START_PHASE - DELTA / 2;
+      break;
+    case 3:
+      S.zoomClock = 0;
+      break;
+    case 4:
+      S = initialState();
+      return;
+  }
+  S.stage += 1;
+}
+
+function step(dt) {
+  if (S.samplingClock !== null) S.samplingClock += dt;
+  if (S.zoomClock !== null) S.zoomClock += dt;
+
+  const before = S.t;
+  S.t += screenSpeed() / unitsPerPeriod() * dt;
+  if (S.advanceRequested && Math.floor(S.t) > Math.floor(before)) enterNextStage(Math.floor(S.t));
+
+  while (S.nextSample <= S.t) {
+    const [positive, negative] = signal(S.nextSample);
+    S.samples.push({ t: S.nextSample, positive, negative });
+    S.nextSample += SAMPLE_INTERVAL;
+  }
+  const oldestVisible = S.t - FRAME_W / unitsPerPeriod() - 1;
+  let drop = 0;
+  while (drop < S.samples.length && S.samples[drop].t < oldestVisible) drop++;
+  if (drop) S.samples.splice(0, drop);
+}
+
+// --------------------------------------------------------------------------
+// Rendering
+// --------------------------------------------------------------------------
+const canvas = document.getElementById("view");
+const ctx = canvas.getContext("2d");
+let view = { scale: 1, ox: 0, oy: 0, px: 1 };   // px: device pixels per 1080p pixel
+
+function resize() {
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.round(window.innerWidth * dpr);
+  canvas.height = Math.round(window.innerHeight * dpr);
+  const scale = Math.min(canvas.width / FRAME_W, canvas.height / FRAME_H);
+  view = {
+    scale,
+    ox: (canvas.width - FRAME_W * scale) / 2,
+    oy: (canvas.height - FRAME_H * scale) / 2,
+    px: scale * FRAME_H / 1080,
+  };
+}
+const X = x => view.ox + (x + FRAME_W / 2) * view.scale;
+const Y = y => view.oy + (FRAME_H / 2 - y) * view.scale;
+
+function line(x0, y0, x1, y1) {
+  ctx.beginPath();
+  ctx.moveTo(X(x0), Y(y0));
+  ctx.lineTo(X(x1), Y(y1));
+  ctx.stroke();
+}
+
+function drawHorizontalGrid() {
+  ctx.lineWidth = GRID_WIDTH * view.px;
+  ctx.strokeStyle = COLOR.grid;
+  for (let k = -GRID_ROWS + 1; k <= GRID_ROWS; k++) line(-FRAME_W / 2, k * GRID_STEP, FRAME_W / 2, k * GRID_STEP);
+  ctx.strokeStyle = COLOR.axis;
+  line(-FRAME_W / 2, AXIS_Y, FRAME_W / 2, AXIS_Y);
+}
+
+/** [{x, ns, lineWeight, labelWeight}] for each vertical grid line. */
+function timeTicks() {
+  const nsPerUnit = PERIOD_NS / unitsPerPeriod();
+  const cells = ns => ns / nsPerUnit / GRID_STEP;
+  const lineWeight = ns => fadeIn(cells(ns), LINE_FADE_CELLS);
+  const labelWeight = ns => fadeIn(cells(ns), LABEL_FADE_CELLS);
+
+  const finest = TIME_GRID_LEVELS_NS.find(ns => lineWeight(ns) > 0);
+  const ticks = [];
+  for (let k = 0; k * finest / nsPerUnit <= FRAME_W + 1e-9; k++) {
+    const ns = k * finest;
+    const levels = TIME_GRID_LEVELS_NS.filter(level => level >= finest && ns % level === 0);
+    ticks.push({
+      x: X_NOW - ns / nsPerUnit,
+      ns: -ns,
+      lineWeight: Math.max(...levels.map(lineWeight)),
+      labelWeight: Math.max(...levels.map(labelWeight)),
+    });
+  }
+  return ticks;
+}
+
+function drawTimeGrid() {
+  const ticks = timeTicks();
+  ctx.strokeStyle = COLOR.grid;
+  ctx.lineWidth = GRID_WIDTH * view.px;
+  for (const tick of ticks) {                     // grid lines stop at the axis
+    ctx.globalAlpha = tick.lineWeight;
+    line(tick.x, AXIS_Y, tick.x, PLOT_TOP);
+  }
+  ctx.strokeStyle = COLOR.tick;
+  for (const tick of ticks) {                     // tick marks below it
+    ctx.globalAlpha = tick.lineWeight;
+    line(tick.x, AXIS_Y, tick.x, AXIS_Y - TICK_LENGTH);
+  }
+
+  ctx.fillStyle = COLOR.tick;
+  ctx.font = `${TICK_FONT_SIZE * view.px}px ${FONT}`;
+  ctx.textBaseline = "top";
+  for (const tick of ticks) {
+    if (tick.labelWeight <= 0) continue;
+    const text = formatTime(tick.ns);
+    const width = ctx.measureText(text).width / view.scale;
+    const right = tick.ns === 0 ? X_NOW - 0.08 : tick.x + width / 2;   // "0" sits inside the edge
+    const room = right - width + FRAME_W / 2;
+    ctx.globalAlpha = tick.labelWeight * fadeIn(room, [0, LABEL_EDGE_FADE]);
+    ctx.textAlign = "right";
+    ctx.fillText(text, X(right), Y(TICK_LABEL_TOP));
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawTraces(scale) {
+  const opacity = traceOpacity();
+  if (opacity <= 0) return;
+  const n = Math.ceil(FRAME_W * view.scale);       // one point per device pixel
+  const oldest = S.t - FRAME_W / scale;
+  const xs = new Float64Array(n), pos = new Float64Array(n), neg = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    const t = oldest + (S.t - oldest) * i / (n - 1);
+    const [p, q] = signal(t);
+    xs[i] = X(X_NOW - (S.t - t) * scale);
+    pos[i] = Y(toY(p + SHIFT_PX.positive));
+    neg[i] = Y(toY(q + SHIFT_PX.negative));
+  }
+  ctx.globalAlpha = opacity;
+  ctx.lineWidth = TRACE_WIDTH * view.px;
+  ctx.lineJoin = "round";
+  for (const [ys, color] of [[pos, COLOR.positive], [neg, COLOR.negative]]) {
+    ctx.strokeStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(xs[0], ys[0]);
+    for (let i = 1; i < n; i++) ctx.lineTo(xs[i], ys[i]);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawSampleMarkers(scale) {
+  const fade = zoomFade();
+  if (fade <= 0) return;
+  ctx.strokeStyle = COLOR.sample;
+  ctx.lineWidth = MARKER_WIDTH * view.px;
+  for (const sample of S.samples.slice(-MAX_MARKERS)) {
+    const age = S.t - sample.t;
+    if (age > MARKER_LIFETIME) continue;
+    const x = X_NOW - age * scale;
+    ctx.globalAlpha = (1 - age / MARKER_LIFETIME) * fade;
+    line(x, AXIS_Y, x, PLOT_TOP);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawDots(scale) {
+  const radius = lerp(DOT_RADIUS, zoomProgress());
+  const rim = DOT_RIM * view.px;
+  for (const edge of ["positive", "negative"]) {
+    const dots = S.samples.map(sample => {
+      const age = S.t - sample.t;
+      return {
+        x: X(X_NOW - age * scale),
+        y: Y(toY(sample[edge] + SHIFT_PX[edge])),
+        r: radius * (1 + 1.2 * Math.exp(-age / 0.12)) * view.scale,   // new samples flash larger
+      };
+    }).filter(d => d.x + d.r >= view.ox);
+    for (const [color, grow] of [[COLOR.background, rim], [COLOR[edge], 0]]) {   // dark rim, then fill
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      for (const d of dots) {
+        ctx.moveTo(d.x + d.r + grow, d.y);
+        ctx.arc(d.x, d.y, d.r + grow, 0, 2 * Math.PI);
+      }
+      ctx.fill();
+    }
+  }
+}
+
+function drawLegend() {
+  const left = -FRAME_W / 2 + 0.5, top = FRAME_H / 2 - 0.5, pitch = 0.5;
+  ctx.font = `${LEGEND_FONT_SIZE * view.px}px ${FONT}`;
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.lineWidth = 5 * view.px;
+  [["positive", COLOR.positive], ["negative", COLOR.negative]].forEach(([name, color], i) => {
+    const y = top - 0.17 - i * pitch;
+    ctx.strokeStyle = color;
+    line(left, y, left + 0.45, y);
+    ctx.fillStyle = COLOR.label;
+    ctx.fillText(name, X(left + 0.63), Y(y));
+  });
+}
+
+function render() {
+  ctx.fillStyle = COLOR.background;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(view.ox, view.oy, FRAME_W * view.scale, FRAME_H * view.scale);
+  ctx.clip();
+
+  const scale = unitsPerPeriod();
+  drawHorizontalGrid();
+  drawTimeGrid();
+  drawTraces(scale);
+  drawSampleMarkers(scale);
+  drawDots(scale);
+  drawLegend();
+  ctx.restore();
+}
+
+// --------------------------------------------------------------------------
+// Main loop and input
+// --------------------------------------------------------------------------
+const requestAdvance = () => { S.advanceRequested = true; };
+canvas.addEventListener("pointerdown", requestAdvance);
+window.addEventListener("keydown", e => {
+  if ([" ", "ArrowRight", "PageDown", "Enter"].includes(e.key)) { e.preventDefault(); requestAdvance(); }
+});
+window.addEventListener("resize", resize);
+resize();
+
+let last = null, running = true;
+function frame(now) {
+  if (running) {
+    const dt = last === null ? 0 : Math.min((now - last) / 1000, 0.05);
+    step(dt);
+    render();
+  }
+  last = now;
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// Hooks for scripted control (e.g. recording or testing).
+window.ets = {
+  get stage() { return S.stage; },
+  advance: requestAdvance,
+  pause() { running = false; },
+  resume() { running = true; },
+  /** Run the animation forward by `seconds` at a fixed rate, then draw. */
+  run(seconds, fps = 60) {
+    for (let i = 0; i < Math.round(seconds * fps); i++) step(1 / fps);
+    render();
+  },
+};
+</script>
+</body>
+</html>
