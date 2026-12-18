@@ -9,7 +9,7 @@
 ### 30 Minutes
 
 * 30 minutes is what David G. Boak from the US NSA said in 1981 the best secure enclosures could withstand a covert
-  attacker, less covert much less.
+  attacker.
 * If the NSA can't do better, let's not kid ourselves - we won't either.
 * If we can't prevent access to a computer, we can at least penalize it.
 * The priority isn't intrusion prevention anymore, it's intrusion detection.
@@ -25,6 +25,8 @@
 
 ![](teefail-interposer.jpg)
 ![](teefail-setup.jpg)
+> [!NOTE]
+> Image credit: tee.fail: Jalen Chuang, Alex Seto, Nicolas Berrios, Stephan van Schaik, Christina Garman and Daniel Genkin
 
 ### Physical Access
 
@@ -58,26 +60,36 @@ ISBN: 978-0-8157-1313-5.](pal-membrane.svg)
 An 1866 patent already introduces the meandering trace layout used in today's security meshes
 ![](1866_patent_1.svg)
 
+> [!NOTE]
+> Image credit: GB Patent GB 1866 No 717, Inventor: Thomas Bwesher Moxon, from "Patents for Inventions. Abridgments of
+> Specifications relating to Safes, Strong Rooms, Tills", British Patent Office, 1873, on archive.org via Google books:
+> https://archive.org/details/patentsforinven21offigoog
+
 ### Intrusion attempts
 
 * Since the 19th century, this tech has changed, but some fundamental ideas have stayed the same since the invention of
   electricity
 * Here's an example from a year ago where someone might have needed one of Guernsey's wires.
+
 ![](Tresorraum03.jpg)
 ![](screenshot-gelsenkirchen-dw.png)
 
 > [!NOTE]
-> Urheber: Polizeipräsidium Gelsenkirchen
-> Permission granted on 2026-12-18
+> Image credit: Polizeipräsidium Gelsenkirchen (permission granted on 2026-12-18)
+> Image credit: Deutsche Welle, dw.com, 2026-01-13
 
 ### Recent History
 
 * Mesh manufacturing evolved
 * Knit, woven, or hand-laid wire meshes became printed circuits
 * Sensing evolved with the proliferation of digital electronics
+
+![](US3772674-drawings-page-3.png)
+
 > [!NOTE]
-> FIXME: screenshot of 1950s era printed circuit mesh patent
-* Callback to boak: Boak stated the NSA knew of mesh foils since mid-60s
+> Image credit: US Patent US3772674A, Inventor: Albert M. Jackson, Lockheed Martin Corp.
+
+* Callback to Boak: Boak stated the NSA knew of mesh foils since mid-60s
 * Price came down from 430 k€ (mid-60s) to 1500 € (early 80s, both inflation adjusted)
 
 ### Recent History
@@ -89,12 +101,20 @@ An 1866 patent already introduces the meandering trace layout used in today's se
 
 ![](photo-mesh-utimaco.jpg)
 
+> [!NOTE]
+> Image credit: Own work, utimaco FIPS 140-2 Level 4 HSM, circa 2011
+
 ### Sensing Approaches
 
 * In the 1800s, we started with galvanometers and Wheatstone bridges
 * Galvanometers have become comparators, but overall we're still just sensing continuity and maybe resistance
+
+![](US3610808-drawings-page-4.png)
+![](utimaco-guts.jpg)
+
 > [!NOTE]
-> FIXME: pic of 1800s galvanometer AND pic of modern mesh, maybe IBM?
+> Image credit: US Patent US3610808, Inventor: Elwood R Horwinski, Lewis Engineering Co.
+> Image credit: Own work, utimaco FIPS 140-2 Level 4 HSM, circa 2011
 
 ### Temperature Coefficient
 
@@ -103,12 +123,9 @@ An 1866 patent already introduces the meandering trace layout used in today's se
     * Resistance increases by 3990 ppm / K when heating the whole mesh
     * 10 ppm / K when heating a 5 x 5 mm area
 
-> [!NOTE]
-> Add illustration of trace pattern with hole
-
 ### The Limits of Resistance Monitoring
 
-* A mesh of 100 x 100 mm ^ 2 using a 150 µm traces has ~32 m of trace, at 1oz Cu that's ~110 Ω.
+* A mesh of 100 x 100 mm ^ 2 using 150 µm traces has ~32 m of trace, at 1oz Cu that's ~110 Ω.
 * Drilling a 300 µm hole here causes only a 0.65 mΩ change (6 ppm!)
     * That's the same as a 1.5 mK temperature change
     * Impossible to detect
@@ -131,7 +148,7 @@ An 1866 patent already introduces the meandering trace layout used in today's se
 
 * Time-Domain Reflectometry (TDR) measures impedance along a trace's length
 * Very fast pulse sent into trace, echoes coming out *the same end* recorded over time
-* Partial reflections at impedance discontinuits
+* Partial reflections at impedance discontinuities
 * Arrival time of the reflection at the start indicates distance along trace
 
 ### Time-Domain Reflectometry
@@ -196,8 +213,9 @@ An 1866 patent already introduces the meandering trace layout used in today's se
 * We don't care if the sampler sees the stimulus
 * Three resistors do the job. Lossy, but who cares, just make the stimulus LOUDER
 
+![](Magnus_Manske_wm_commons_Koaxrichtkoppler.jpg)
 > [!NOTE]
-> directional coupler image (two to choose from, wm commons, attribute!)
+> Image credit: Magnus Manske on Wikimedia Commons
 
 ### Signal Routing
 
@@ -220,7 +238,7 @@ An 1866 patent already introduces the meandering trace layout used in today's se
 ### Fast Sampling Gates
 
 * With a fast pulse, all you need to sample is a fast diode
-* RF schottkies are cheap and plenty fast
+* RF Schottkies are cheap and plenty fast
 * BAT15-04W for instance goes past 10 GHz for 0.35 €
 
 ### Putting it all together
@@ -258,7 +276,7 @@ An 1866 patent already introduces the meandering trace layout used in today's se
 > [!NOTE]
 > Paper URL: https://tches.iacr.org/index.php/TCHES/article/view/12692
 
-### Results: Broken or shorted traces
+### Results: Broken or Shorted Traces
 
 * Simple attacks: Broken and shorted traces
 * Left: broken
@@ -267,7 +285,7 @@ An 1866 patent already introduces the meandering trace layout used in today's se
 ![](plot-corr-interrupt.png)
 ![](plot-corr-short.png)
 
-### Results: Advanced attacks
+### Results: Detecting the Tools
 
 * Advanced attacks
     * Soldering iron touching
@@ -284,9 +302,11 @@ An 1866 patent already introduces the meandering trace layout used in today's se
     * One way to make space for holes is to move a trace out of the way
 * Minimal patch
     * Before: intact
-    * After: 3 mm break with 3mm wire right on top
+    * After: 0.5 mm break with 3 mm wire patch
+    * ...and that assumes you can even get there in the first place!
 
 ![](plot-corr-patch.png)
+![](pic_manip_microsoldering_new_small.jpg)
 
 ### Results: Distinguishing Copies
 
@@ -298,12 +318,12 @@ An 1866 patent already introduces the meandering trace layout used in today's se
 
 ## Make Your Own
 
-### The Ashen Project
+### The ashen Project
 
-* In the Ashen project, I have built firmware and linux support for mesh monitoring and fast RAM deletion
+* In the ashen project, I have built firmware and Linux support for mesh monitoring and fast RAM deletion
 * Part of that is the Yanartas HSM hardware platform
 * Funded by Prototype Fund (software) and nlnet (hardware)
-* You can use Ashen firmware and kernel drivers, and Yanartas hardware as a base for your own designs
+* You can use ashen firmware and kernel drivers, and Yanartas hardware as a base for your own designs
 
 ### Make Your Own!
 
@@ -329,7 +349,7 @@ An 1866 patent already introduces the meandering trace layout used in today's se
 
 ### Dealing with Corners and Edges
 
-* Even with perfect alignment, manufacturing tolerances mean you can't put the mesh right up the board edge
+* Even with perfect alignment, manufacturing tolerances mean you can't put the mesh right up to the board edge
 * Then, how do you build a mesh to cover a 3D shape?
 * Two ways: Avoid corners (i.e. bend), or overlap meshes at corners
 * Easy with FPC, harder with PCB
@@ -356,22 +376,31 @@ An 1866 patent already introduces the meandering trace layout used in today's se
 
 ![](pillowbox-mesh.jpg)
 
+### Yanartas Warp Monitoring
+
+* Yanartas Warp is a PoC monitoring circuit
+* Sampling TDR approach
+* Many more outputs using deep switching matrix
+* Higher sample rate using cheap FPGA and two parallel samplers
+* Open source, available today
+
+![](board_warp.jpg)
+
 ### Conclusion
 
 * In the 1870s, you could get a bank vault with mesh walls (200 000 €) 
 * In the 1980s, the NSA had a 1500 € mesh membrane
 * Since 2000, large corporations can buy ready-built rackmount HSMs for > 20 000 €
-* Now, you can build your own mesh for 150 €
+* Now, you can build your own mesh for 150 € including monitoring
 
 ### Outlook
 
-* Sensing hardware is WIP right now
 * Have a look at ashen for secure monitoring firmware
-* rpi CM5 enclosure based on yanartas-pillowbox WIP
-* Crowdfunding run spring 2027
+* Yanartas Hardware WIP:
+    * Weft environmental sensor
+    * rpi CM5 pillowbox enclosure
+* Crowdfunding of combined design spring 2027
 * Have an application? Want to build your own hardware? Other ideas? Let's collaborate!
-
-![](board_warp.jpg)
 
 ### Questions?
 
