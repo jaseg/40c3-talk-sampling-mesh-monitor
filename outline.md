@@ -23,8 +23,8 @@
 * Physical attacks are hard to defend against
 * New attacks being shown all the time
 
-> [!NOTE]
-> requested permission to use photos by the folks at https://tee.fail 2026-12-17
+![](teefail-interposer.jpg)
+![](teefail-setup.jpg)
 
 ### Physical Access
 
