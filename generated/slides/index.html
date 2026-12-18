@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monitoring Security Meshes with Time-Domain Reflectometry · 40C3</title>
+<link rel="stylesheet" href="vendor/reveal/reset.css">
+<link rel="stylesheet" href="vendor/reveal/reveal.css">
+<link rel="stylesheet" href="css/theme.css">
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<!-- ============================== Intro ============================== -->
+
+<section class="title-slide" data-state="title">
+  <h1>Monitoring <span class="rainbow-text">Security Meshes</span> with Time-Domain Reflectometry</h1>
+  <p class="subtitle">Cheap, open, picosecond-scale tamper detection</p>
+  <div class="flag-bar">
+    <i style="background:var(--pink)"></i><i style="background:var(--peach)"></i><i style="background:var(--butter)"></i>
+    <i style="background:var(--mint)"></i><i style="background:var(--sky)"></i><i style="background:var(--lavender)"></i>
+  </div>
+  <p class="byline"><b>jaseg</b> · 40C3</p>
+</section>
+
+<section>
+  <h2>30 Minutes</h2>
+  <div class="media" style="height: calc(100% - 140px)">
+    <div class="paper" style="width: 100%">
+      <svg viewBox="140 105 600 150" style="display:block; width:100%; height:auto" role="img"
+           aria-label="Boak lecture excerpt: the best we can generally afford can stand up to a covert penetration effort by an expert only for 30 minutes or so">
+        <image href="../../boak-crop.svg" x="0" y="0" width="814.08" height="1055.68"/>
+      </svg>
+    </div>
+  </div>
+  <p class="credit"><span>David G. Boak, <i>A History of U.S. Communications Security</i> (The David G. Boak Lectures), Vol.&nbsp;II, NSA, 1981</span></p>
+</section>
+
+<section>
+  <h2>30 Minutes</h2>
+  <div class="cols text-wide">
+    <ul>
+      <li><em>30 minutes</em> is what David G. Boak of the US NSA said in 1981 the best secure enclosures could withstand a covert attacker.</li>
+      <li>If the NSA can't do better, let's not kid ourselves: we won't either.</li>
+      <li>If we can't prevent access to a computer, we can at least penalize it.</li>
+      <li>The priority isn't intrusion <em>prevention</em> anymore, it's intrusion <em>detection</em>.</li>
+    </ul>
+    <div class="media"><img class="paper tight" src="../../boak-title.svg" alt="Title page of the Boak lectures, volume II"></div>
+  </div>
+  <p class="credit"><span>David G. Boak, <i>A History of U.S. Communications Security</i> (The David G. Boak Lectures), Vol.&nbsp;II, NSA, 1981</span></p>
+</section>
+
+<section>
+  <h2>Physical Attacks</h2>
+  <div class="cols">
+    <ul>
+      <li>Physical attacks can probe electrical signals, probe EM fields, or inject glitches using electrical probes or lasers</li>
+      <li>Physical attacks are hard to defend against</li>
+      <li>New attacks are being shown all the time</li>
+    </ul>
+    <div class="media-col">
+      <img class="photo" src="../../teefail-interposer.jpg" alt="tee.fail DDR5 interposer">
+      <img class="photo" src="../../teefail-setup.jpg" alt="tee.fail measurement setup" style="max-height: 420px">
+    </div>
+  </div>
+  <p class="credit"><span>tee.fail: Jalen Chuang, Alex Seto, Nicolas Berrios, Stephan van Schaik, Christina Garman and Daniel Genkin</span></p>
+</section>
+
+<section>
+  <h2>Physical Access</h2>
+  <div class="cols text-wide">
+    <ul>
+      <li>The attacker needs electrical contact (electrical), physical proximity (EM), or a line of sight (optical)</li>
+      <li>Probes can be thin needles that fit through small holes</li>
+      <li>Size is limited by probe rigidity and hole aspect ratio</li>
+      <li>You can drill a 50&nbsp;µm hole, just not very deep</li>
+    </ul>
+    <div class="stats">
+      <div class="stat" style="--c: var(--mint)"><div class="num">50 µm</div><div class="lbl">smallest practical drill hole</div></div>
+      <div class="stat" style="--c: var(--sky)"><div class="num">1 : 10</div><div class="lbl">usual max. diameter : depth</div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Intrusion Detection and Tamper Response</h2>
+  <div class="cols text-wide">
+    <div>
+      <ul>
+        <li>To discourage physical attacks, we're looking for electronic <em>tamper sensors</em>.</li>
+        <li>A tamper sensor triggers a tamper response:
+          <ul>
+            <li>alarm bell</li>
+            <li>calling the police</li>
+            <li>secrets erased</li>
+            <li>dye spread over paper contents</li>
+            <li>energetic materials</li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+    <div class="media"><img class="paper tight" src="../../pal-membrane.svg" alt="Book page describing a tamper-sensing membrane"></div>
+  </div>
+  <p class="credit"><span>Ashton Carter et al., eds., <i>Managing Nuclear Operations</i>, Brookings Institution, Washington, D.C., 1987, ISBN 978-0-8157-1313-5</span></p>
+</section>
+
+<section>
+  <h2>Tamper Sensor Designs</h2>
+  <div class="cols text-wide">
+    <ul>
+      <li>Tamper sensors, it turns out, are almost as old as electronics itself.</li>
+      <li>There are many patents, going back to the 19th century, for bank vaults with wires in their walls that break when someone takes a pickaxe to them.</li>
+    </ul>
+    <div class="media"><img class="paper tight" src="../../US112705-drawings-page-1.png" alt="Drawing from US patent 112705"></div>
+  </div>
+  <p class="credit"><span>US Patent 112,705, inventor: William B. Guernsey</span></p>
+</section>
+
+<section>
+  <h2>Tamper Sensor History</h2>
+  <p>An <em>1866</em> patent already introduces the meandering trace layout used in today's security meshes.</p>
+  <div class="media" style="height: 580px">
+    <img class="paper" src="../../1866_patent_1.svg" alt="Abridgment of GB patent 1866 No. 717" style="height: 100%">
+  </div>
+  <p class="credit"><span>GB Patent 1866 No.&nbsp;717, inventor: Thomas Bewsher Moxon, from <i>Patents for Inventions. Abridgments of Specifications relating to Safes, Strong Rooms, Tills</i>, British Patent Office, 1873, via archive.org</span></p>
+</section>
+
+<section>
+  <h2>Intrusion Attempts</h2>
+  <div class="cols media-xwide">
+    <ul>
+      <li>Since the 19th century this tech has changed, but some fundamental ideas have stayed the same since the invention of electricity.</li>
+      <li>Here's an example from a year ago where someone might have needed one of Guernsey's wires.</li>
+    </ul>
+    <div class="media-row" style="height: 100%">
+      <div><img class="photo" src="../../Tresorraum03.jpg" alt="Hole drilled into the vault wall of the Sparkasse in Gelsenkirchen"></div>
+      <div style="flex: 0.62"><img class="photo" src="../../screenshot-gelsenkirchen-dw.png" alt="Deutsche Welle article on the Gelsenkirchen bank heist"></div>
+    </div>
+  </div>
+  <p class="credit"><span>Polizeipräsidium Gelsenkirchen (used with permission)</span><span>Deutsche Welle, dw.com, 2026-01-13</span></p>
+</section>
+
+<section>
+  <h2>Recent History</h2>
+  <div class="cols text-wide">
+    <ul class="compact">
+      <li>Mesh manufacturing evolved</li>
+      <li>Knit, woven, or hand-laid wire meshes became printed circuits</li>
+      <li>Sensing evolved with the proliferation of digital electronics</li>
+      <li>Callback to Boak: the NSA knew of mesh foils since the mid-60s</li>
+      <li>Price came down from <strong>430&nbsp;k€</strong> (mid-60s) to <strong>1500&nbsp;€</strong> (early 80s, both inflation adjusted)</li>
+    </ul>
+    <div class="media"><img class="paper tight" src="../../US3772674-drawings-page-3.png" alt="Drawing from US patent 3772674"></div>
+  </div>
+  <p class="credit"><span>US Patent 3,772,674 A, inventor: Albert M. Jackson, Lockheed Martin Corp.</span></p>
+</section>
+
+<section>
+  <h2>Recent History</h2>
+  <div class="cols text-wide">
+    <ul>
+      <li>HSMs are often said to use meshes, but they only really do at <em>FIPS&nbsp;140-2/3 Level&nbsp;4</em>!</li>
+      <li>Today, payment terminals are the single most widespread application</li>
+      <li>Some security ICs have meshes, but no continuous power supply, and so no active tamper response at the time of an attack</li>
+    </ul>
+    <div class="media"><img class="photo" src="../../photo-mesh-utimaco.jpg" alt="Mesh foil from a utimaco HSM"></div>
+  </div>
+  <p class="credit"><span>Own work, utimaco FIPS 140-2 Level 4 HSM, circa 2011</span></p>
+</section>
+
+<section>
+  <h2>Sensing Approaches</h2>
+  <div class="cols media-wide">
+    <ul>
+      <li>In the 1800s, we started with galvanometers and Wheatstone bridges</li>
+      <li>Galvanometers have become comparators, but overall we're still just sensing continuity, and maybe resistance</li>
+    </ul>
+    <div class="media-row" style="height: 100%">
+      <div style="flex: 0.68"><img class="paper tight" src="../../US3610808-drawings-page-4.png" alt="Drawing from US patent 3610808"></div>
+      <div><img class="photo" src="../../utimaco-guts.jpg" alt="Inside a utimaco HSM"></div>
+    </div>
+  </div>
+  <p class="credit"><span>US Patent 3,610,808, inventor: Elwood R. Horwinski, Lewis Engineering Co.</span><span>Own work, utimaco FIPS 140-2 Level 4 HSM, circa 2011</span></p>
+</section>
+
+<section>
+  <h2>Temperature Coefficient</h2>
+  <div class="cols text-wide">
+    <ul>
+      <li>Sensing resistance only provides a <em>blurry</em> view of mesh state</li>
+      <li>Temperature stability is the limiting factor</li>
+    </ul>
+    <div class="stats">
+      <div class="stat" style="--c: var(--peach)"><div class="num">3990 ppm/K</div><div class="lbl">heating the whole mesh</div></div>
+      <div class="stat" style="--c: var(--sky)"><div class="num">10 ppm/K</div><div class="lbl">heating a 5 × 5 mm area</div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>The Limits of Resistance Monitoring</h2>
+  <div class="stack-v">
+    <ul class="compact">
+      <li>A 100 × 100&nbsp;mm² mesh with 150&nbsp;µm traces has ~32&nbsp;m of trace; at 1&nbsp;oz Cu that's ~110&nbsp;Ω.</li>
+      <li>Drilling a 300&nbsp;µm hole here causes only a <em>0.65&nbsp;mΩ</em> change (6&nbsp;ppm!): the same as a 1.5&nbsp;mK temperature change. Impossible to detect.</li>
+      <li>Even using two layers, a 200&nbsp;µm hole only adds ~1.1&nbsp;mΩ (10&nbsp;ppm, 2.5&nbsp;mK)</li>
+    </ul>
+    <div class="media-row">
+      <div><img class="photo" src="../../single300_top.png" alt="Render: 300 µm hole through a single-layer mesh, top view"></div>
+      <div><img class="photo" src="../../double200_section.png" alt="Render: 200 µm hole through a two-layer mesh, cross section"></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Time-Domain Sensing</h2>
+  <ul>
+    <li>The solution to limited resistance resolution: <em>time-domain sensing</em></li>
+    <li>Idea: send an RF signal into the mesh, and get information about its impedance across time</li>
+    <li>Can resolve defects spatially</li>
+    <li>Also helps with temperature drift</li>
+    <li>But how?</li>
+  </ul>
+</section>
+
+<!-- ======================= Time-Domain Reflectometry ======================= -->
+
+<section class="section-slide">
+  <div class="kicker">Part 2</div>
+  <h1 class="rainbow-text">Time-Domain Reflectometry</h1>
+</section>
+
+<section>
+  <h2>Time-Domain Reflectometry</h2>
+  <ul>
+    <li>Time-Domain Reflectometry (TDR) measures impedance along a trace's length</li>
+    <li>A very fast pulse is sent into the trace, and echoes coming out <em>the same end</em> are recorded over time</li>
+    <li>Partial reflections happen at impedance discontinuities</li>
+    <li>The arrival time of a reflection at the start indicates distance along the trace</li>
+  </ul>
+</section>
+
+<section class="anim-slide">
+  <h2>Time-Domain Reflectometry</h2>
+  <div class="anim anim-full" data-anim="tdr-realtime">
+    <div class="anim-stage"><canvas></canvas></div>
+    <div class="anim-controls">
+      <button data-ctl="play">Pause</button>
+      <button data-ctl="restart">Restart</button>
+      <span>Speed</span><input data-ctl="speed" type="range" min="-3" max="10" step="1" value="0"><span data-ctl="speedv">1×</span>
+      <button data-ctl="speed1">1×</button>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Side Note: Equivalent-Time Sampling</h2>
+  <ul>
+    <li>Key observation: TDR signals are <em>fast</em> (nanoseconds per meter)</li>
+    <li>Directly digitizing needs a stupid fast ADC and a chonky FPGA. Veeeery expensive!</li>
+    <li>Thus, we use <em>equivalent-time sampling</em></li>
+    <li>Only take <em>one</em> measurement for every stimulus</li>
+    <li>Change <em>when</em> you take that one measurement</li>
+  </ul>
+</section>
+
+<section class="anim-slide">
+  <h2>Equivalent-Time Sampling</h2>
+  <div class="anim anim-full" data-anim="ets">
+    <div class="anim-stage"><canvas></canvas></div>
+  </div>
+  <!-- Each step advances the animation one stage: repeating signal, sampling, equivalent time -->
+  <div class="ets-steps">
+    <span class="fragment"></span><span class="fragment"></span><span class="fragment"></span>
+  </div>
+  <aside class="notes">Press next three times: (1) the signal repeats with period T, (2) one sample per cycle every T + Δ, (3) the time axis compresses until the samples rebuild the trace.</aside>
+</section>
+
+<section class="anim-slide">
+  <h2>How to Build a TDR</h2>
+  <div class="cols media-xwide">
+    <div>
+      <p>Recap: to build a TDR, we need</p>
+      <ul class="compact">
+        <li>a fast edge generator</li>
+        <li>a coupler</li>
+        <li>a sampler</li>
+        <li>an adjustable phase timing generator</li>
+      </ul>
+      <p>Let's explore these components!</p>
+    </div>
+    <div class="anim" data-anim="tdr-principle" style="height: 100%">
+      <div class="anim-stage"><canvas></canvas></div>
+      <div class="anim-controls">
+        <button data-ctl="play">Pause</button>
+        <button data-ctl="restart">Restart</button>
+        <span>Speed</span><input data-ctl="speed" type="range" min="-3" max="10" step="1" value="0"><span data-ctl="speedv">1×</span>
+        <button data-ctl="speed1">1×</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Making Fast Edges</h2>
+  <div class="cols text-wide">
+    <ul class="compact">
+      <li>We don't need pulses, an edge is enough</li>
+      <li>In a mesh, 1&nbsp;ns corresponds to ~7.5&nbsp;cm of trace. Thus, we want edges below 1&nbsp;ns</li>
+      <li>Modern digital circuits are <em>fast</em></li>
+      <li>Simple low-voltage CMOS outputs often have sub-1&nbsp;ns rise times</li>
+      <li>We tested a few options: a straight FPGA IO pin was in the 200–300&nbsp;ps range, so 2–3&nbsp;cm spatial resolution</li>
+    </ul>
+    <div class="stats">
+      <div class="stat" style="--c: var(--butter)"><div class="num">1 ns ≈ 7.5 cm</div><div class="lbl">of mesh trace</div></div>
+      <div class="stat" style="--c: var(--pink)"><div class="num">200–300 ps</div><div class="lbl">FPGA IO pin rise time</div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Generating Timing</h2>
+  <div class="stack-v">
+    <div class="cols" style="height: auto; align-items: start">
+      <ul class="compact">
+        <li>A TDR sends a <em>stimulus</em>, then samples with a <em>strobe</em></li>
+        <li>The strobe needs a picosecond-scale adjustable delay</li>
+        <li>Surprisingly easy to build: the delay of logic gates is proportional to supply voltage. We tried this, it works!</li>
+      </ul>
+      <ul class="compact">
+        <li>Easier way: a ready-made peripheral
+          <ul>
+            <li>STM32 F3/G4 HRTIM (not: H5/H7 HRTIM!)</li>
+            <li>Xilinx US+ ODELAY</li>
+            <li>Gowin GW1NZ ODELAY (?!!)</li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+    <div class="media-row"><div style="height: 100%"><img class="paper" style="width: 1250px" src="../../pulse_gen_discrete.svg" alt="Discrete pulse generator with voltage-controlled logic delay"></div></div>
+  </div>
+</section>
+
+<section>
+  <h2>Coupling Signals</h2>
+  <div class="cols text-wide">
+    <ul class="compact">
+      <li>We need to couple the stimulus into the mesh</li>
+      <li>We need to couple echoes from the mesh into the sampler</li>
+      <li>Conventional: circulator or directional coupler</li>
+      <li>We don't care if the sampler sees the stimulus</li>
+      <li>Three resistors do the job. Lossy, but who cares, just make the stimulus <em>LOUDER</em></li>
+    </ul>
+    <div class="media"><img class="photo" src="../../Wolfgang_der_Bastler-wm_commons_Koaxrichtkoppler.jpg" alt="Coaxial directional couplers"></div>
+  </div>
+  <p class="credit"><span>Wolfgang der Bastler on Wikimedia Commons, CC BY-SA 3.0</span></p>
+</section>
+
+<section>
+  <h2>Signal Routing</h2>
+  <div class="cols media-wide">
+    <ul class="compact">
+      <li>TDR signals are high-speed analog RF signals</li>
+      <li>But so are high-speed "digital" signals such as USB, HDMI, DisplayPort etc.</li>
+      <li>We can route TDR signals using parts meant for high-speed digital signals!</li>
+      <li>Measure a mesh from both ends</li>
+      <li>Measure several meshes using a single TDR</li>
+    </ul>
+    <div class="media"><img src="../../tdr_routing_dark.svg" alt="Signal routing with USB 3 switch ICs" style="width: 100%"></div>
+  </div>
+</section>
+
+<section>
+  <h2>Fast Sampling: Making Pulses from Edges</h2>
+  <div class="cols text-wide">
+    <ul>
+      <li>The stimulus needs an edge, but sampling needs a pulse</li>
+      <li>Even slow logic makes fast edges these days, but not short pulses</li>
+      <li>Solution: a <em>clip line</em></li>
+    </ul>
+    <div class="media"><img class="paper tight" src="../../tek-clip-line.svg" alt="Tektronix 3S1 gate generator schematic with clip line"></div>
+  </div>
+  <p class="credit"><span>Tektronix, <i>Circuit Concepts: Sampling Oscilloscope Circuits</i>, part no. 062-1172-00, p.&nbsp;77, Fig.&nbsp;3-4, "3S1 Gate Generators"</span></p>
+</section>
+
+<section>
+  <h2>Fast Sampling Gates</h2>
+  <div class="cols text-wide">
+    <ul>
+      <li>With a fast pulse, all you need to sample is a fast diode</li>
+      <li>RF Schottkies are cheap and plenty fast</li>
+      <li>For instance, the BAT15-04W goes past 10&nbsp;GHz for 0.35&nbsp;€</li>
+    </ul>
+    <div class="stats">
+      <div class="stat" style="--c: var(--mint)"><div class="num">&gt; 10 GHz</div><div class="lbl">BAT15-04W RF Schottky diode</div></div>
+      <div class="stat" style="--c: var(--lavender)"><div class="num">0.35 €</div><div class="lbl">per part</div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Putting It All Together</h2>
+  <div class="cols">
+    <div>
+      <p>Here's the version alpha proof of concept.</p>
+      <ul class="compact">
+        <li>Left: test specimen with four meshes of different pitch</li>
+        <li>Right: measurement board
+          <ul>
+            <li>STM32G474 for timing</li>
+            <li>Multiple pulse amplifier options (HDMI redrivers, 74LVC)</li>
+            <li>Discrete 74LVC delay generator</li>
+            <li>Adjustable termination and mesh start/end flipping through USB&nbsp;3 switch ICs</li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+    <div class="media"><img class="photo" src="../../pic_board_setup_2_small.jpg" alt="Test specimen and measurement board"></div>
+  </div>
+</section>
+
+<section>
+  <h2>Experiment Results</h2>
+  <div class="stack-v">
+    <ul class="compact">
+      <li>Here's what a trace looks like.</li>
+      <li>Left: short / open / matched termination (reflection −1 / +1 / ±0)</li>
+      <li>Right: detail when a few mm of mesh are bridged with a short wire</li>
+    </ul>
+    <div class="media-row">
+      <div style="flex: 1"><img class="paper" style="width: 100%" src="../../full_plot_term.svg" alt="TDR traces with short, open and matched termination"></div>
+      <div style="flex: 1.5"><img class="paper" style="width: 100%" src="../../fig_drill_mod_shape_new.svg" alt="TDR trace detail before and after bridging a few mm of mesh"></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Automatic Detection</h2>
+  <div class="cols">
+    <div>
+      <ul class="compact">
+        <li>How do we detect attacks?</li>
+        <li>Take traces from both ends, with different terminations</li>
+        <li>Compare traces to each other (details in the paper)
+          <ul>
+            <li>1 top left: intact vs. intact</li>
+            <li>4 bottom right: attack vs. attack (doesn't mean much)</li>
+            <li>2/3 top right/bottom left: intact vs. attack</li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+    <div class="media"><img style="width: 100%" src="../../plot-corr-example.png" alt="Example correlation matrix with four quadrants"></div>
+  </div>
+  <p class="credit ref"><span><a href="https://tches.iacr.org/index.php/TCHES/article/view/12692">tches.iacr.org/index.php/TCHES/article/view/12692</a></span></p>
+</section>
+
+<section>
+  <h2>Results: Broken or Shorted Traces</h2>
+  <div class="cols text-wide" style="grid-template-columns: 0.6fr 1.4fr">
+    <ul>
+      <li>Simple attacks: broken and shorted traces</li>
+      <li>Left: broken</li>
+      <li>Right: shorted</li>
+    </ul>
+    <div class="media-row" style="height: 100%">
+      <div><img style="width: 100%" src="../../plot-corr-interrupt.png" alt="Correlation matrix: broken trace"></div>
+      <div><img style="width: 100%" src="../../plot-corr-short.png" alt="Correlation matrix: shorted trace"></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Results: Detecting the Tools</h2>
+  <div class="stack-v">
+    <ul class="compact">
+      <li>Advanced attacks, left to right: soldering iron touching · oscilloscope probe touching (100&nbsp;MHz, ×10) · 30&nbsp;mm wire soldered down</li>
+    </ul>
+    <div class="media-row">
+      <div><img src="../../plot-corr-iron.png" alt="Correlation matrix: soldering iron touching"></div>
+      <div><img src="../../plot-corr-probe.png" alt="Correlation matrix: oscilloscope probe touching"></div>
+      <div><img src="../../plot-corr-wire.png" alt="Correlation matrix: 30 mm wire soldered down"></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Results: Minimal Patches</h2>
+  <div class="cols media-wide">
+    <ul class="compact">
+      <li>Remember the 300&nbsp;µm hole? One way to make space for holes is to move a trace out of the way</li>
+      <li>Minimal patch
+        <ul>
+          <li>Before: intact</li>
+          <li>After: 0.5&nbsp;mm break with a 3&nbsp;mm wire patch</li>
+        </ul>
+      </li>
+      <li>…and that assumes you can even get there in the first place!</li>
+    </ul>
+    <div class="media-row" style="height: 100%">
+      <div><img style="width: 100%" src="../../plot-corr-patch.png" alt="Correlation matrix: minimal patch"></div>
+      <div><img class="photo" style="width: 100%" src="../../pic_manip_microsoldering_new_small.jpg" alt="Microsoldered wire patch on a mesh trace"></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Results: Distinguishing Copies</h2>
+  <div class="cols text-wide">
+    <ul>
+      <li>Oops, we've made a <em>PUF</em></li>
+      <li>We can distinguish identical copies</li>
+      <li>Thanks to the alignment of the FR-4 PCB substrate's glass fiber weave</li>
+    </ul>
+    <div class="media"><img style="width: 100%" src="../../plot-corr-puf.png" alt="Correlation matrix of three identical copies"></div>
+  </div>
+</section>
+
+<!-- ============================ Make Your Own ============================ -->
+
+<section class="section-slide">
+  <div class="kicker">Part 3</div>
+  <h1 class="rainbow-text">Make Your Own</h1>
+</section>
+
+<section>
+  <h2>The ashen Project</h2>
+  <ul>
+    <li>In the <em>ashen</em> project, I have built firmware and Linux support for mesh monitoring and fast RAM deletion</li>
+    <li>Part of that is the <em>Yanartas</em> HSM hardware platform</li>
+    <li>Funded by Prototype Fund (software) and NLnet (hardware)</li>
+    <li>You can use ashen firmware and kernel drivers, and Yanartas hardware, as a base for your own designs</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Make Your Own!</h2>
+  <p>What you'll need:</p>
+  <ul>
+    <li>A mesh</li>
+    <li>A monitoring circuit</li>
+    <li>A continuous power supply</li>
+    <li>A chonky microcontroller</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Designing Meshes</h2>
+  <div class="cols text-wide">
+    <ul class="compact">
+      <li>You can design your own mesh.</li>
+      <li>First, decide on manufacturing process and material</li>
+      <li>Then the 3D shape and size needed</li>
+      <li>Then structure size and electrical layout</li>
+      <li>Then the mesh trace layout approach</li>
+      <li>Don't forget to account for cabling to the outside world!</li>
+    </ul>
+    <div class="grid-2x2" style="height: 760px; width: 760px; justify-self: center">
+      <img class="photo" src="../../photo-mesh-1.jpg" alt="Mesh photo 1">
+      <img class="photo" src="../../photo-mesh-2.jpg" alt="Mesh photo 2">
+      <img class="photo" src="../../photo-mesh-3.jpg" alt="Mesh photo 3">
+      <img class="photo" src="../../photo-mesh-4.jpg" alt="Mesh photo 4">
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Dealing with Corners and Edges</h2>
+  <div class="cols">
+    <ul class="compact">
+      <li>Even with perfect alignment, manufacturing tolerances mean you can't put the mesh right up to the board edge</li>
+      <li>So how do you build a mesh to cover a 3D shape?</li>
+      <li>Two ways: avoid corners (i.e. bend), or overlap meshes at corners</li>
+      <li>Easy with FPC, harder with PCB</li>
+      <li>Shout-out to the inertial HSM approach for rigid PCBs</li>
+    </ul>
+    <div class="media"><img class="photo" style="width: 100%" src="../../mesh-wrap-annotated.svg" alt="Mesh wrapped around a board edge, with an unprotected corner marked"></div>
+  </div>
+</section>
+
+<section>
+  <h2>Yanartas Pillowbox Generator</h2>
+  <div class="cols">
+    <ul class="compact">
+      <li><em>yanartas-pillowbox</em> is a design for an edge-protected mesh enclosure made from a single FPC</li>
+      <li>Optionally, use two identical, smaller FPCs instead of one large one to save cost</li>
+      <li>There's a (slopcoded, beware!) design tool</li>
+      <li>Or draw your own, it's not that difficult. Just make paper mockups!</li>
+    </ul>
+    <div class="media"><img class="photo" src="../../pillowbox.jpg" alt="Pillowbox mesh enclosure folded from a single FPC"></div>
+  </div>
+</section>
+
+<section>
+  <h2>Isotropic Meshes with YPG</h2>
+  <div class="cols">
+    <ul class="compact">
+      <li>Observation: conventional orthogonal layouts don't reach edges very well</li>
+      <li>Solution: use simulated annealing to make mesh cells conform better to outlines</li>
+      <li>Integrated into the yanartas-pillowbox tool</li>
+      <li>Keeps the mesh from crossing fold lines</li>
+    </ul>
+    <div class="media"><img class="photo" src="../../pillowbox-mesh.jpg" alt="Isotropic mesh layout on a pillowbox FPC"></div>
+  </div>
+  <p class="credit ref"><span>Based on <a href="https://inria.hal.science/hal-03185200/file/ClosedSpaceFillingCurve.pdf">inria.hal.science/hal-03185200/file/ClosedSpaceFillingCurve.pdf</a></span></p>
+</section>
+
+<section>
+  <h2>Yanartas Warp Monitoring</h2>
+  <div class="cols">
+    <ul class="compact">
+      <li><em>Yanartas Warp</em> is a proof-of-concept monitoring circuit</li>
+      <li>Sampling TDR approach</li>
+      <li>Many more outputs using a deep switching matrix</li>
+      <li>Higher sample rate using a cheap FPGA and two parallel samplers</li>
+      <li>Open source, available today</li>
+    </ul>
+    <div class="media"><img class="photo" src="../../board_warp.jpg" alt="Yanartas Warp monitoring board"></div>
+  </div>
+</section>
+
+<section>
+  <h2>Conclusion</h2>
+  <div class="timeline">
+    <div class="t" style="--c: var(--pink)"><div class="when">1870s</div><div class="price">200 000 €</div><div class="what">a bank vault with mesh walls</div></div>
+    <div class="t" style="--c: var(--butter)"><div class="when">1980s</div><div class="price">1500 €</div><div class="what">the NSA's mesh membrane</div></div>
+    <div class="t" style="--c: var(--mint)"><div class="when">since 2000</div><div class="price">&gt; 20 000 €</div><div class="what">ready-built rackmount HSMs, for large corporations</div></div>
+    <div class="t" style="--c: var(--lavender)"><div class="when">now</div><div class="price">150 €</div><div class="what">build your own mesh, including monitoring</div></div>
+  </div>
+</section>
+
+<section>
+  <h2>Outlook</h2>
+  <ul>
+    <li>Have a look at <em>ashen</em> for secure monitoring firmware</li>
+    <li>Yanartas hardware, work in progress:
+      <ul>
+        <li>Weft environmental sensor</li>
+        <li>Raspberry Pi CM5 pillowbox enclosure</li>
+      </ul>
+    </li>
+    <li>Crowdfunding of the combined design in spring 2027</li>
+    <li>Have an application? Want to build your own hardware? Other ideas? <em>Let's collaborate!</em></li>
+  </ul>
+</section>
+
+<section class="qa-slide">
+  <h1 class="rainbow-text">Q&amp;A</h1>
+  <p class="mail">ashen<span>@</span>jaseg.de</p>
+  <div class="flag-bar" style="justify-content: center">
+    <i style="background:var(--pink)"></i><i style="background:var(--peach)"></i><i style="background:var(--butter)"></i>
+    <i style="background:var(--mint)"></i><i style="background:var(--sky)"></i><i style="background:var(--lavender)"></i>
+  </div>
+</section>
+
+<section>
+  <h2>Sources</h2>
+  <ul class="sources">
+    <li>J. S. Götte, B. Scheuermann: <i>High Fidelity Security Mesh Monitoring using Low-Cost, Embedded Time Domain Reflectometry</i>, TCHES 2026.
+      <a href="https://tches.iacr.org/index.php/TCHES/article/view/12692">https://tches.iacr.org/index.php/TCHES/article/view/12692</a> ·
+      preprint <a href="https://eprint.iacr.org/2025/1962">https://eprint.iacr.org/2025/1962</a> ·
+      artifact <a href="https://artifacts.iacr.org/tches/2026/a6">https://artifacts.iacr.org/tches/2026/a6</a></li>
+    <li>ashen open-source HSM stack: <a href="https://yasec.de/projects/ashen/">https://yasec.de/projects/ashen/</a> · code <a href="https://codeberg.org/yasec">https://codeberg.org/yasec</a></li>
+    <li>D. G. Boak: <i>A History of U.S. Communications Security</i> (The David G. Boak Lectures), Vol.&nbsp;II, NSA, 1981.
+      <a href="https://media.defense.gov/2021/Jun/29/2002751404/-1/-1/0/HISTORY_COMSEC_II.PDF">https://media.defense.gov/2021/Jun/29/2002751404/-1/-1/0/HISTORY_COMSEC_II.PDF</a></li>
+    <li>J. Chuang, A. Seto, N. Berrios, S. van Schaik, C. Garman, D. Genkin: <i>TEE.fail</i>. <a href="https://tee.fail">https://tee.fail</a></li>
+    <li>A. Carter et al., eds.: <i>Managing Nuclear Operations</i>, Brookings Institution, 1987, ISBN 978-0-8157-1313-5</li>
+    <li>W. B. Guernsey: US Patent 112,705. <a href="https://patents.google.com/patent/US112705A/en">https://patents.google.com/patent/US112705A/en</a></li>
+    <li>T. B. Moxon: GB Patent 1866 No.&nbsp;717, in <i>Patents for Inventions. Abridgments of Specifications relating to Safes, Strong Rooms, Tills</i>, British Patent Office, 1873.
+      <a href="https://archive.org/details/patentsforinven21offigoog">https://archive.org/details/patentsforinven21offigoog</a></li>
+    <li>Polizeipräsidium Gelsenkirchen: photo of the Sparkasse vault, used with permission</li>
+    <li>Deutsche Welle: <i>Germany: Gelsenkirchen bank thieves used 'manipulated' door</i>, 2026-01-13. <a href="https://www.dw.com">https://www.dw.com</a></li>
+    <li>A. M. Jackson (Lockheed): US Patent 3,772,674 A. <a href="https://patents.google.com/patent/US3772674A/en">https://patents.google.com/patent/US3772674A/en</a></li>
+    <li>E. R. Horwinski (Lewis Engineering): US Patent 3,610,808. <a href="https://patents.google.com/patent/US3610808A/en">https://patents.google.com/patent/US3610808A/en</a></li>
+    <li>Tektronix: <i>Circuit Concepts: Sampling Oscilloscope Circuits</i>, part no. 062-1172-00</li>
+    <li>Wolfgang der Bastler: coaxial directional couplers, Wikimedia Commons, CC BY-SA 3.0. <a href="https://commons.wikimedia.org/wiki/File:Koaxrichtkoppler.jpg">https://commons.wikimedia.org/wiki/File:Koaxrichtkoppler.jpg</a></li>
+    <li>Closed space-filling curves: <a href="https://inria.hal.science/hal-03185200/file/ClosedSpaceFillingCurve.pdf">https://inria.hal.science/hal-03185200/file/ClosedSpaceFillingCurve.pdf</a></li>
+    <li>Prototype Fund <a href="https://prototypefund.de">https://prototypefund.de</a> · NLnet <a href="https://nlnet.nl">https://nlnet.nl</a></li>
+  </ul>
+</section>
+
+</div>
+</div>
+
+<script src="vendor/reveal/reveal.js"></script>
+<script src="vendor/reveal/plugin/notes.js"></script>
+<script src="js/anim/tdr-realtime.js"></script>
+<script src="js/anim/tdr-principle.js"></script>
+<script src="js/anim/ets.js"></script>
+<script src="js/deck.js"></script>
+</body>
+</html>
