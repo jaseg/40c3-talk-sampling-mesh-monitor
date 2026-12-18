@@ -50,7 +50,7 @@ ISBN: 978-0-8157-1313-5.](pal-membrane.svg)
 ### Tamper sensor designs
 * Tamper sensors, it turns out, are almost as old as electronics itself.
 > [!NOTE]
-> US112705, William B. Guernsey
+> US Patent US112705, Inventor: William B. Guernsey
 ![](US112705-drawings-page-1.png)
 * There are many patents, going back to the 19th century, for bank vaults with wires in their walls that break when
   someone uses a pickaxe on them
@@ -61,7 +61,7 @@ An 1866 patent already introduces the meandering trace layout used in today's se
 ![](1866_patent_1.svg)
 
 > [!NOTE]
-> Image credit: GB Patent GB 1866 No 717, Inventor: Thomas Bwesher Moxon, from "Patents for Inventions. Abridgments of
+> Image credit: GB Patent GB 1866 No 717, Inventor: Thomas Bewsher Moxon, from "Patents for Inventions. Abridgments of
 > Specifications relating to Safes, Strong Rooms, Tills", British Patent Office, 1873, on archive.org via Google books:
 > https://archive.org/details/patentsforinven21offigoog
 
@@ -213,9 +213,9 @@ An 1866 patent already introduces the meandering trace layout used in today's se
 * We don't care if the sampler sees the stimulus
 * Three resistors do the job. Lossy, but who cares, just make the stimulus LOUDER
 
-![](Magnus_Manske_wm_commons_Koaxrichtkoppler.jpg)
+![](Wolfgang_der_Bastler-wm_commons_Koaxrichtkoppler.jpg)
 > [!NOTE]
-> Image credit: Magnus Manske on Wikimedia Commons
+> Image credit: Wolfgang der Bastler on Wikimedia Commons, CC-BY-SA 3.0
 
 ### Signal Routing
 
