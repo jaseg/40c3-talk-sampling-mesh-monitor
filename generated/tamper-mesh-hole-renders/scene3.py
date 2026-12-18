@@ -141,6 +141,38 @@ def extrude(geom, z0, z1, name, materials, m_side, cap_mat):
     return new_object(name, verts, faces, mats, materials)
 
 
+def chamfer_height(x, y, rm, seed):
+    """Mask surface height of the ragged ~40-55 deg chamfer left where the drill flaked
+    the cured mask off the hole rim (measured from the laminate)."""
+    th = np.mod(np.arctan2(y - hy, x - hx), 2 * np.pi)
+    redge = np.interp(th, rm[0], rm[1], period=2 * np.pi)
+    d = np.hypot(x - hx, y - hy) - redge
+    rng = np.random.default_rng(seed)
+    wob = np.zeros_like(th)
+    for kk in range(4, 70):
+        wob += rng.normal() / kk ** 0.8 * np.cos(kk * th + rng.uniform(0, 2 * np.pi))
+    wob = 0.5 + 0.5 * wob / np.abs(wob).max()
+    lip = 0.003 + 0.006 * wob                    # thickness left at the very rim
+    return lip + d * (0.8 + 0.6 * wob)
+
+
+def scraped_mask_hole(cu, hole_poly, rm, seed):
+    """Where the chamfer cuts down to the copper, the mask is gone completely: the
+    drill scrapes it off cleanly, leaving no film. Returns the mask's opening."""
+    if cu is None:
+        return hole_poly
+    import contourpy
+    w = R + 0.10
+    g = np.arange(-w, w, 0.001)
+    X, Y = np.meshgrid(hx + g, hy + g, indexing="ij")
+    f = chamfer_height(X, Y, rm, seed) - (cu.height(X, Y) + 0.002)
+    gen = contourpy.contour_generator(hy + g, hx + g, f, fill_type="OuterOffset")
+    cleared = [Polygon(p[o[0]:o[1]][:, ::-1]) for p, o in zip(*gen.filled(-1e9, 0.0))]
+    cleared = unary_union([c.buffer(0) for c in cleared if len(c.exterior.coords) > 3])
+    out = unary_union([hole_poly, cleared]).buffer(0.0003).buffer(-0.0003)
+    return max(polys(out), key=lambda p: p.area) if not isinstance(out, Polygon) else out
+
+
 def mask_solid(cu, hole_poly, rm, z_base, sign, name, materials, seed):
     """Conformal LPI mask as a closed solid. Top surface is a levelled liquid film:
     S = smoothmax(T_FIELD + K*blur(copper height), copper height + T_EDGE),
@@ -164,16 +196,7 @@ def mask_solid(cu, hole_poly, rm, z_base, sign, name, materials, seed):
     def surf(P):
         Sv = map_coordinates(S, [(P[:, 0] - x0) / dx, (P[:, 1] - y0) / dx], order=1)
         hv = map_coordinates(h, [(P[:, 0] - x0) / dx, (P[:, 1] - y0) / dx], order=0)
-        th = np.mod(np.arctan2(P[:, 1] - hy, P[:, 0] - hx), 2 * np.pi)
-        redge = np.interp(th, rm[0], rm[1], period=2 * np.pi)
-        d = np.hypot(P[:, 0] - hx, P[:, 1] - hy) - redge
-        rng = np.random.default_rng(seed)
-        wob = np.zeros_like(th)
-        for kk in range(4, 70):
-            wob += rng.normal() / kk ** 0.8 * np.cos(kk * th + rng.uniform(0, 2 * np.pi))
-        wob = 0.5 + 0.5 * wob / np.abs(wob).max()
-        lip = 0.003 + 0.006 * wob                    # thickness left at the very rim
-        cham = lip + d * (0.8 + 0.6 * wob)           # ~40-55 deg flank
+        cham = chamfer_height(P[:, 0], P[:, 1], rm, seed)
         lo = hv + 0.0015
         return np.maximum(np.minimum(Sv, cham), np.minimum(Sv, lo))
 
@@ -482,6 +505,8 @@ nt.links.new(principled(nt, (0.97, 0.54, 0.32), 0.30, trans=0.0, metal=1.0,
 
 # ---------------------------------------------------------------- build objects
 fr4_keep = region.difference(hole_fr4)
+hole_mask_t = scraped_mask_hole(cu_top, hole_mask_t, rm_t, 21)
+hole_mask_b = scraped_mask_hole(cu_bot, hole_mask_b, rm_b, 22)
 mt_c = hole_mask_t.buffer(0.0005); mb_c = hole_mask_b.buffer(0.0005)
 
 
