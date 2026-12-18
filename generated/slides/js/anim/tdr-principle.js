@@ -230,7 +230,7 @@ const strobeArrival = (tau) => tau + Ls / PX_PER_NS;
 // State
 // ---------------------------------------------------------------------------
 let simT = 0;               // ns since start
-let playing = true;
+let playing = false;
 const nPts = 450;
 let samples = [];           // current sweep: {tau, v}
 let prevSweep = [];         // previous sweep for ghosting
@@ -607,7 +607,8 @@ const $ = (id) => root.querySelector('[data-ctl="' + id + '"]');
 function restart() { simT = 0; samples = []; prevSweep = []; lastHold = 0; lastStrobeT = -1e9; }
 function setSpeed(e) { userSpeedExp = Math.max(-3, Math.min(10, e)); $("speed").value = userSpeedExp;
   const f = Math.pow(2, userSpeedExp); $("speedv").textContent = (f < 1 ? f.toFixed(3).replace(/0+$/, "") : f) + "×"; }
-$("play").onclick = () => { playing = !playing; $("play").textContent = playing ? "Pause" : "Play"; };
+function setPlaying(p) { playing = p; $("play").textContent = playing ? "Pause" : "Play"; }
+$("play").onclick = () => setPlaying(!playing);
 $("restart").onclick = restart;
 $("speed").oninput = (e) => setSpeed(+e.target.value);
 $("speed1").onclick = () => setSpeed(0);
@@ -620,9 +621,13 @@ const info = { PERIOD, TAU_MIN, TAU_MAX, T_LAUNCH, uN, uH, uE };
 return {
   start() {
     if (active) return;
-    active = true; resize(); restart(); lastReal = null;
+    active = true; resize(); restart(); setPlaying(false); lastReal = null;
     rafId = requestAnimationFrame(frame);
   },
+  play() { setPlaying(true); },
+  pause() { setPlaying(false); },
+  toggle() { setPlaying(!playing); },
+  get playing() { return playing; },
   stop() { active = false; if (rafId !== null) cancelAnimationFrame(rafId); rafId = null; },
   resize() { resize(); draw(); },
   renderAt(tNs) { resize(); renderAt(tNs); },

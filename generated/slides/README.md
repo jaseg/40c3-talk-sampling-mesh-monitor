@@ -12,8 +12,9 @@ straight from a checkout. Images are referenced from the repository root (`../..
 * `→` / `Space` / clicker: next, `←`: previous, `S`: speaker view, `F`: fullscreen, `Esc`: overview.
 * **Equivalent-time sampling** slide: the next three presses step the animation through its stages (repeating
   signal → one sample per period → equivalent-time zoom). The fourth press goes to the next slide.
-* **TDR** slides: the animation restarts every time you enter the slide. Hover the bottom left corner of the
-  animation for pause / restart / speed controls.
+* **TDR** slides: the animation waits on the slide. The next press (or a click on the animation) starts it; the
+  press after that goes to the next slide. Hover the bottom left corner of the animation for play / restart /
+  speed controls. Transitions between slides are instant.
 * PDF export: open `index.html?print-pdf` in Chromium and print to PDF.
 
 ## Layout
@@ -24,7 +25,12 @@ straight from a checkout. Images are referenced from the repository root (`../..
 | `css/theme.css` | Dark pastel theme (colours, fonts, layouts, credit footer) |
 | `js/deck.js` | reveal.js setup; starts/stops the animations with their slides |
 | `js/anim/*.js` | The TDR and ETS animations, ported from their stand-alone pages |
-| `tools/port_animations.py` | Re-generates `js/anim/*.js` from the stand-alone pages |
+| `js/anim/tdr-build.js` | Hand-edited variant of `tdr-principle.js` for "How to Build a TDR" (FPGA, differential signals and mesh, no plot) |
+| `img/` | Images derived from the repository's originals (see below) |
+| `tools/port_animations.py` | Re-generates `js/anim/tdr-realtime.js`, `tdr-principle.js` and `ets.js` from the stand-alone pages |
+| `tools/flatten_scans.py` | Flattens and crops the scanned figures (PAL membrane, Tektronix clip line, trimmed patent pages) |
+| `tools/dark_svgs.py` | Makes dark-mode copies of the pulse generator, routing and plot SVGs (fonts embedded) |
+| `tools/render_svg.js` | Playwright helper used by `flatten_scans.py` to rasterise SVGs at high resolution |
 | `vendor/` | reveal.js (MIT) and Inter / Space Grotesk fonts (OFL) |
 
 ## Updating the animations
@@ -44,3 +50,15 @@ python3 generated/slides/tools/port_animations.py \
 
 The script recolours the animations to the deck palette, scopes them to their slide, and leaves the keyboard to
 reveal.js.
+
+`tdr-build.js` is not generated: port changes to it by hand.
+
+## Regenerating the derived images
+
+```sh
+python3 generated/slides/tools/flatten_scans.py
+python3 generated/slides/tools/dark_svgs.py
+```
+
+Both read the originals from the repository root and write to `generated/slides/img/`. `flatten_scans.py` needs
+Pillow, numpy and Node with Playwright.

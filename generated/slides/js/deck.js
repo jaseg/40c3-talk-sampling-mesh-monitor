@@ -13,8 +13,13 @@
       if (!factory) { console.warn("animation not loaded:", kind); return; }
       const anim = factory(root, deckScale);
       instances.push({ slide: root.closest("section"), anim, kind });
+      if (anim.toggle) root.querySelector("canvas").addEventListener("click", () => anim.toggle());
     });
   }
+
+  // TDR animations start paused; the slide's one fragment (next press) or a
+  // click on the drawing starts them.
+  const animStarted = (slide) => slide.querySelectorAll(".anim-steps .fragment.visible").length > 0;
 
   // Number of ETS stage fragments currently shown on its slide -> stage 1..4
   function etsStage(slide) {
@@ -26,7 +31,7 @@
     for (const it of instances) {
       if (it.slide === current) {
         if (it.kind === "ets") it.anim.start(etsStage(it.slide));
-        else it.anim.start();
+        else { it.anim.start(); if (animStarted(it.slide)) it.anim.play(); }
       } else {
         it.anim.stop();
       }
@@ -36,7 +41,10 @@
   function onFragment() {
     const current = Reveal.getCurrentSlide();
     for (const it of instances) {
-      if (it.slide === current && it.kind === "ets") it.anim.setStage(etsStage(it.slide));
+      if (it.slide !== current) continue;
+      if (it.kind === "ets") it.anim.setStage(etsStage(it.slide));
+      else if (animStarted(it.slide)) it.anim.play();
+      else { it.anim.stop(); it.anim.start(); }
     }
   }
 
@@ -59,9 +67,8 @@
     controls: false,
     progress: true,
     slideNumber: false,
-    transition: "fade",
-    transitionSpeed: "fast",
-    backgroundTransition: "none",
+    transition: "none",
+        backgroundTransition: "none",
     pdfSeparateFragments: false,
     plugins: window.RevealNotes ? [RevealNotes] : [],
   });

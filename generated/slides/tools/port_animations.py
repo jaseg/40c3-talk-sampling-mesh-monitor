@@ -110,6 +110,11 @@ def port_tdr(html, name):
                  "const dpr = (window.devicePixelRatio || 1) * deckScale();", s)
     s = must_sub(r'window\.addEventListener\("resize", \(\) => \{ resize\(\); draw\(\); \}\);\n', "", s)
     s = must_sub(r'window\.addEventListener\("keydown", \(e\) => \{.*?\n\}\);\n', "", s)
+    # Start paused; the deck starts the animation on the next click.
+    s = must_sub(r"let playing = true;", "let playing = false;", s)
+    s = must_sub(r'\$\("play"\)\.onclick = \(\) => \{ playing = !playing; \$\("play"\)\.textContent = playing \? "Pause" : "Play"; \};',
+                 'function setPlaying(p) { playing = p; $("play").textContent = playing ? "Pause" : "Play"; }\n'
+                 '$("play").onclick = () => setPlaying(!playing);', s)
     s = s.replace("window.__renderAt =", "const renderAt =").replace("window.__info =", "const info =")
     s = s.replace("window.__renderAt(", "renderAt(")
     s = must_sub(r"\nresize\(\);\nconst stillM.*$", "\n", s)
@@ -118,9 +123,13 @@ def port_tdr(html, name):
     api = '''return {
   start() {
     if (active) return;
-    active = true; resize(); restart(); lastReal = null;
+    active = true; resize(); restart(); setPlaying(false); lastReal = null;
     rafId = requestAnimationFrame(frame);
   },
+  play() { setPlaying(true); },
+  pause() { setPlaying(false); },
+  toggle() { setPlaying(!playing); },
+  get playing() { return playing; },
   stop() { active = false; if (rafId !== null) cancelAnimationFrame(rafId); rafId = null; },
   resize() { resize(); draw(); },
   renderAt(tNs) { resize(); renderAt(tNs); },

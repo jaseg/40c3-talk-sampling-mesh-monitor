@@ -217,7 +217,7 @@ function vGate(t) {
 // State
 // ---------------------------------------------------------------------------
 let simT = 0;               // ns since start
-let playing = true;
+let playing = false;
 const NS_PER_SEC = 2.5;     // at 1x speed: 2.5 ns of sim time per real second
 let userSpeedExp = 0;
 
@@ -555,7 +555,8 @@ const $ = (id) => root.querySelector('[data-ctl="' + id + '"]');
 function restart() { simT = 0; }
 function setSpeed(e) { userSpeedExp = Math.max(-3, Math.min(10, e)); $("speed").value = userSpeedExp;
   const f = Math.pow(2, userSpeedExp); $("speedv").textContent = (f < 1 ? f.toFixed(3).replace(/0+$/, "") : f) + "×"; }
-$("play").onclick = () => { playing = !playing; $("play").textContent = playing ? "Pause" : "Play"; };
+function setPlaying(p) { playing = p; $("play").textContent = playing ? "Pause" : "Play"; }
+$("play").onclick = () => setPlaying(!playing);
 $("restart").onclick = restart;
 $("speed").oninput = (e) => setSpeed(+e.target.value);
 $("speed1").onclick = () => setSpeed(0);
@@ -568,9 +569,13 @@ const info = { PERIOD, T_MIN, T_MAX, T_LAUNCH, uN, uH, uE };
 return {
   start() {
     if (active) return;
-    active = true; resize(); restart(); lastReal = null;
+    active = true; resize(); restart(); setPlaying(false); lastReal = null;
     rafId = requestAnimationFrame(frame);
   },
+  play() { setPlaying(true); },
+  pause() { setPlaying(false); },
+  toggle() { setPlaying(!playing); },
+  get playing() { return playing; },
   stop() { active = false; if (rafId !== null) cancelAnimationFrame(rafId); rafId = null; },
   resize() { resize(); draw(); },
   renderAt(tNs) { resize(); renderAt(tNs); },
