@@ -71,12 +71,12 @@ def routing():
 
 def plot(name, extra):
     s = open(name).read()
-    m = {
+    m = dict(extra)  # specific recolourings first, before the generic black/grey ones
+    m.update({
         r"fill: ?#ffffff": "fill: none",
         r"stroke: ?#000000": f"stroke: {SOFT}",
         r"stroke: ?#b0b0b0": f"stroke: {GRID}",
-    }
-    m.update(extra)
+    })
     s = recolor(s, m)
     # Glyphs (tick labels, axis labels) inherit their fill from the root
     s = re.sub(r"<svg\b", f'<svg fill="{SOFT}"', s, count=1)
@@ -91,6 +91,9 @@ if __name__ == "__main__":
         r"(stroke|fill): ?#ff6600": rf"\1: {PEACH}",
         r"(stroke|fill): ?#b50000": rf"\1: {PINK}",
     })
+    # Before attack (black) in sky, after attack (red) in pink, both more opaque on the dark background
     plot("fig_drill_mod_shape_new.svg", {
+        r"stroke: ?#000000; stroke-opacity: ?0\.3": f"stroke: {SKY}; stroke-opacity: 0.6",
+        r"stroke: ?#ff0000; stroke-opacity: ?0\.3": f"stroke: {PINK}; stroke-opacity: 0.6",
         r"(stroke|fill): ?#ff0000": rf"\1: {PINK}",
     })

@@ -9,6 +9,33 @@
 <link rel="stylesheet" href="css/theme.css">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- Dark mode for scans: invert, rotate hues back, then map black/white to the slide background/ink -->
+  <filter id="scan-dark" color-interpolation-filters="sRGB">
+    <feColorMatrix type="matrix" values="-1 0 0 0 1  0 -1 0 0 1  0 0 -1 0 1  0 0 0 1 0"/>
+    <feColorMatrix type="hueRotate" values="180"/>
+    <feComponentTransfer>
+      <feFuncR type="linear" slope="0.820" intercept="0.082"/>
+      <feFuncG type="linear" slope="0.808" intercept="0.067"/>
+      <feFuncB type="linear" slope="0.827" intercept="0.114"/>
+    </feComponentTransfer>
+  </filter>
+  <!-- Same for photographed pages: first stretch the (slightly yellow) grey paper to white -->
+  <filter id="scan-dark-paper" color-interpolation-filters="sRGB">
+    <feComponentTransfer>
+      <feFuncR type="linear" slope="1.37" intercept="-0.135"/>
+      <feFuncG type="linear" slope="1.44" intercept="-0.155"/>
+      <feFuncB type="linear" slope="1.54" intercept="-0.183"/>
+    </feComponentTransfer>
+    <feColorMatrix type="matrix" values="-1 0 0 0 1  0 -1 0 0 1  0 0 -1 0 1  0 0 0 1 0"/>
+    <feColorMatrix type="hueRotate" values="180"/>
+    <feComponentTransfer>
+      <feFuncR type="linear" slope="0.820" intercept="0.082"/>
+      <feFuncG type="linear" slope="0.808" intercept="0.067"/>
+      <feFuncB type="linear" slope="0.827" intercept="0.114"/>
+    </feComponentTransfer>
+  </filter>
+</svg>
 <div class="reveal">
 <div class="slides">
 
@@ -101,19 +128,23 @@
         </ul>
       </li>
     </ul>
-    <img class="scan" style="width: 1000px" src="img/pal-membrane-figure.png" alt="Figure: internal active protection systems, with the membrane highlighted">
+    <img class="scan paper" style="width: 1000px" src="img/pal-membrane-figure.png" alt="Figure: internal active protection systems, with the membrane highlighted">
   </div>
   <p class="credit"><span>Ashton Carter et al., eds., <i>Managing Nuclear Operations</i>, Brookings Institution, Washington, D.C., 1987, ISBN 978-0-8157-1313-5</span></p>
 </section>
 
-<section>
-  <h2>Tamper Sensor Designs</h2>
-  <div class="cols fit">
-    <ul>
-      <li>Tamper sensors are almost as old as electronics</li>
-      <li>19th century patents: bank vault walls with wires that break under a pickaxe</li>
-    </ul>
-    <img class="scan" style="height: 750px" src="img/US112705-drawings-page-1-trim.png" alt="Drawing from US patent 112705: electro-magnetic alarms">
+<section class="side">
+  <div class="side-grid">
+    <div class="side-main">
+      <h2>Tamper Sensor Designs</h2>
+      <div class="side-body">
+        <ul>
+          <li>Tamper sensors are almost as old as electronics</li>
+          <li>19th century patents: bank vault walls with wires that break under a pickaxe</li>
+        </ul>
+      </div>
+    </div>
+    <img class="scan" src="img/US112705-drawings-page-1-trim.png" alt="Drawing from US patent 112705: electro-magnetic alarms">
   </div>
   <p class="credit"><span>US Patent 112,705, inventor: William B. Guernsey</span></p>
 </section>
@@ -127,32 +158,38 @@
   <p class="credit"><span>GB Patent 1866 No.&nbsp;717, inventor: Thomas Bewsher Moxon, from <i>Patents for Inventions. Abridgments of Specifications relating to Safes, Strong Rooms, Tills</i>, British Patent Office, 1873, via archive.org</span></p>
 </section>
 
-<section>
-  <h2>Intrusion Attempts</h2>
-  <div class="cols fit">
-    <div class="stack-v">
-      <ul>
-        <li>The tech changed, the fundamental ideas didn't</li>
-        <li>A year ago: a vault that could have used Guernsey's wires</li>
-      </ul>
-      <img class="photo fixed" style="height: 400px; width: auto; align-self: flex-start" src="../../Tresorraum03.jpg" alt="Hole drilled into the vault wall of the Sparkasse in Gelsenkirchen">
+<section class="side">
+  <div class="side-grid">
+    <div class="side-main">
+      <h2>Intrusion Attempts</h2>
+      <div class="side-body">
+        <ul>
+          <li>The tech changed, the fundamental ideas didn't</li>
+          <li>A year ago: a vault that could have used Guernsey's wires</li>
+        </ul>
+        <img class="photo fixed" style="height: 330px; width: auto" src="../../Tresorraum03.jpg" alt="Hole drilled into the vault wall of the Sparkasse in Gelsenkirchen">
+      </div>
     </div>
-    <img class="photo fixed" style="height: 750px" src="../../screenshot-gelsenkirchen-dw.png" alt="Deutsche Welle article on the Gelsenkirchen bank heist">
+    <img class="photo fixed" src="../../screenshot-gelsenkirchen-dw.png" alt="Deutsche Welle article on the Gelsenkirchen bank heist">
   </div>
   <p class="credit"><span>Polizeipräsidium Gelsenkirchen (used with permission)</span><span>Deutsche Welle, dw.com, 2026-01-13</span></p>
 </section>
 
-<section>
-  <h2>Recent History</h2>
-  <div class="cols fit">
-    <ul class="compact">
-      <li>Mesh manufacturing evolved</li>
-      <li>Knit, woven, hand-laid wires became printed circuits</li>
-      <li>Sensing went digital</li>
-      <li>Boak: NSA knew of mesh foils since the mid-60s</li>
-      <li>Price: <strong>430&nbsp;k€</strong> (mid-60s) → <strong>1500&nbsp;€</strong> (early 80s), inflation adjusted</li>
-    </ul>
-    <img class="scan" style="height: 750px" src="img/US3772674-drawings-page-3-trim.png" alt="Drawing from US patent 3772674">
+<section class="side">
+  <div class="side-grid">
+    <div class="side-main">
+      <h2>Recent History</h2>
+      <div class="side-body">
+        <ul class="compact">
+          <li>Mesh manufacturing evolved</li>
+          <li>Knit, woven, hand-laid wires became printed circuits</li>
+          <li>Sensing went digital</li>
+          <li>Boak: NSA knew of mesh foils since the mid-60s</li>
+          <li>Price: <strong>430&nbsp;k€</strong> (mid-60s) → <strong>1500&nbsp;€</strong> (early 80s), inflation adjusted</li>
+        </ul>
+      </div>
+    </div>
+    <img class="scan" src="img/US3772674-drawings-page-3-trim.png" alt="Drawing from US patent 3772674">
   </div>
   <p class="credit"><span>US Patent 3,772,674 A, inventor: Albert M. Jackson, Lockheed Martin Corp.</span></p>
 </section>
@@ -170,17 +207,19 @@
   <p class="credit"><span>Own work, utimaco FIPS 140-2 Level 4 HSM, circa 2011</span></p>
 </section>
 
-<section>
-  <h2>Sensing Approaches</h2>
-  <div class="cols fit">
-    <ul>
-      <li>1800s: galvanometers and Wheatstone bridges</li>
-      <li>Today: comparators, but still just continuity, maybe resistance</li>
-    </ul>
-    <div class="media-row">
-      <img class="scan" style="height: 750px" src="img/US3610808-drawings-page-4-trim.png" alt="Drawing from US patent 3610808: mesh with Wheatstone bridge">
-      <img class="photo fixed" style="height: 420px" src="../../utimaco-guts.jpg" alt="Inside a utimaco HSM">
+<section class="side">
+  <div class="side-grid">
+    <div class="side-main">
+      <h2>Sensing Approaches</h2>
+      <div class="side-body">
+        <ul>
+          <li>1800s: galvanometers and Wheatstone bridges</li>
+          <li>Today: comparators, but still just continuity, maybe resistance</li>
+        </ul>
+        <img class="photo fixed" style="height: 400px; width: auto" src="../../utimaco-guts.jpg" alt="Inside a utimaco HSM">
+      </div>
     </div>
+    <img class="scan" src="img/US3610808-drawings-page-4-trim.png" alt="Drawing from US patent 3610808: mesh with Wheatstone bridge">
   </div>
   <p class="credit"><span>US Patent 3,610,808, inventor: Elwood R. Horwinski, Lewis Engineering Co.</span><span>Own work, utimaco FIPS 140-2 Level 4 HSM, circa 2011</span></p>
 </section>
@@ -284,7 +323,7 @@
   <aside class="notes">Press next three times: (1) the signal repeats with period T, (2) one sample per cycle every T + Δ, (3) the time axis compresses until the samples rebuild the trace.</aside>
 </section>
 
-<section class="anim-slide">
+<section>
   <h2>How to Build a TDR</h2>
   <div class="cols build">
     <div>
@@ -297,18 +336,8 @@
       </ul>
       <p>Let's build each one!</p>
     </div>
-    <div class="anim" data-anim="tdr-build" style="height: 100%">
-      <div class="anim-stage"><canvas></canvas></div>
-    <div class="anim-controls">
-      <button data-ctl="play">Play</button>
-      <button data-ctl="restart">Restart</button>
-      <span>Speed</span><input data-ctl="speed" type="range" min="-3" max="10" step="1" value="0"><span data-ctl="speedv">1×</span>
-      <button data-ctl="speed1">1×</button>
-    </div>
-    </div>
+    <img class="diagram" src="img/tdr-build.png" alt="Block diagram of a TDR: FPGA with pulse and timing generators, resistive coupler, sampling gate and differential mesh with termination">
   </div>
-  <div class="anim-steps"><span class="fragment"></span></div>
-  <aside class="notes">Next (or a click on the drawing) starts the animation.</aside>
 </section>
 
 <section>
@@ -691,7 +720,6 @@
 <script src="vendor/reveal/reveal.js"></script>
 <script src="vendor/reveal/plugin/notes.js"></script>
 <script src="js/anim/tdr-realtime.js"></script>
-<script src="js/anim/tdr-build.js"></script>
 <script src="js/anim/ets.js"></script>
 <script src="js/deck.js"></script>
 </body>

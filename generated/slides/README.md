@@ -25,11 +25,13 @@ straight from a checkout. Images are referenced from the repository root (`../..
 | `css/theme.css` | Dark pastel theme (colours, fonts, layouts, credit footer) |
 | `js/deck.js` | reveal.js setup; starts/stops the animations with their slides |
 | `js/anim/*.js` | The TDR and ETS animations, ported from their stand-alone pages |
-| `js/anim/tdr-build.js` | Hand-edited variant of `tdr-principle.js` for "How to Build a TDR" (FPGA, differential signals and mesh, no plot) |
+
 | `img/` | Images derived from the repository's originals (see below) |
 | `tools/port_animations.py` | Re-generates `js/anim/tdr-realtime.js`, `tdr-principle.js` and `ets.js` from the stand-alone pages |
 | `tools/flatten_scans.py` | Flattens and crops the scanned figures (PAL membrane, Tektronix clip line, trimmed patent pages) |
 | `tools/dark_svgs.py` | Makes dark-mode copies of the pulse generator, routing and plot SVGs (fonts embedded) |
+| `tools/tdr-build.js` | Hand-edited variant of `tdr-principle.js`: the static "How to Build a TDR" diagram (FPGA, differential signals and mesh) |
+| `tools/render_tdr_build.js` | Renders `tools/tdr-build.js` to `img/tdr-build.png` |
 | `tools/render_svg.js` | Playwright helper used by `flatten_scans.py` to rasterise SVGs at high resolution |
 | `vendor/` | reveal.js (MIT) and Inter / Space Grotesk fonts (OFL) |
 
@@ -51,7 +53,8 @@ python3 generated/slides/tools/port_animations.py \
 The script recolours the animations to the deck palette, scopes them to their slide, and leaves the keyboard to
 reveal.js.
 
-`tdr-build.js` is not generated: port changes to it by hand.
+`tools/tdr-build.js` is not generated: port changes to it by hand, then run
+`node generated/slides/tools/render_tdr_build.js` and trim the transparent border of `img/tdr-build.png`.
 
 ## Regenerating the derived images
 
@@ -60,5 +63,8 @@ python3 generated/slides/tools/flatten_scans.py
 python3 generated/slides/tools/dark_svgs.py
 ```
 
-Both read the originals from the repository root and write to `generated/slides/img/`. `flatten_scans.py` needs
+Scans are shown in dark mode by the `scan-dark` / `scan-dark-paper` SVG filters at the top of `index.html`
+(CSS class `scan`, plus `paper` for photographed pages); the image files themselves stay unchanged.
+
+Both scripts read the originals from the repository root and write to `generated/slides/img/`. `flatten_scans.py` needs
 Pillow, numpy and Node with Playwright.
