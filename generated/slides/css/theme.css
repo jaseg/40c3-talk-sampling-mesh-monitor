@@ -142,17 +142,16 @@
 .reveal img { margin: 0; max-width: 100%; max-height: 100%; display: block; }
 .media img, .media-col img, .media-row img { object-fit: contain; }
 
-/* Photos: rounded, with a faint pastel glow */
+/* Photos: square edges, with a faint pastel glow */
 .reveal img.photo, .reveal .photo img {
-  border-radius: 20px;
-  box-shadow: 0 0 0 2px rgba(195, 177, 245, 0.25), 0 24px 60px -20px rgba(245, 169, 200, 0.35);
+  box-shadow: 0 0 0 2px rgba(195, 177, 245, 0.22), 0 24px 60px -20px rgba(245, 169, 200, 0.35);
 }
-/* Scans and white-background drawings sit on a paper card */
+/* Scans and white-background drawings: plain white, no border */
 .reveal .paper {
-  background: #fbf9f4; border-radius: 20px; padding: 24px; box-sizing: border-box;
-  box-shadow: 0 0 0 2px rgba(195, 177, 245, 0.25), 0 24px 60px -20px rgba(195, 177, 245, 0.4);
+  background: #fff; box-sizing: border-box;
+  box-shadow: 0 24px 60px -20px rgba(195, 177, 245, 0.4);
 }
-.reveal .paper.tight { padding: 12px; }
+.reveal .paper.pad { padding: 16px; }
 
 /* Big number callouts */
 .stats { display: flex; flex-direction: column; gap: 40px; }
@@ -160,29 +159,46 @@
 .stat .num { font-family: var(--font-head); font-weight: 600; font-size: 96px; line-height: 1; color: var(--c, var(--pink)); }
 .stat .lbl { font-size: 32px; color: var(--ink-soft); margin-top: 10px; }
 
-/* ---------- Footer: image credits & slide number ---------- */
-.reveal .credit {
-  position: absolute; left: var(--pad-x); right: 260px; bottom: 38px;
-  font-size: 19px; line-height: 1.35; color: var(--ink-dim);
+/* ---------- Footer: image credit, slide number, arrows ----------
+   One row at the bottom of the slide. deck.js copies the current slide's
+   .credit into it and keeps it aligned with the (scaled) slide box. */
+.reveal .slides .credit { display: none; }
+.deck-footer {
+  position: absolute; z-index: 30; box-sizing: border-box;
+  display: flex; align-items: center; gap: calc(40px * var(--k, 1));
+  padding: 0 calc(48px * var(--k, 1)) 0 calc(120px * var(--k, 1));
+  font-family: var(--font-body); color: var(--ink-dim);
+  font-size: calc(19px * var(--k, 1)); line-height: 1.35;
 }
-.reveal .credit::before {
-  content: "Image credit"; display: inline-block; margin-right: 14px;
-  font-size: 14px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
-  color: var(--bg); background: var(--lavender); padding: 2px 10px; border-radius: 6px; vertical-align: 2px;
+.deck-footer .credit-slot { flex: 1; min-width: 0; }
+.deck-footer .credit-slot a { color: inherit; text-decoration: none; }
+.deck-footer .lbl { font-weight: 600; margin-right: 0.4em; }
+.deck-footer .credit-slot span:not(.lbl) + span::before { content: " · "; }
+.deck-footer { pointer-events: none; }
+.deck-footer .nav, .deck-footer a { pointer-events: auto; }
+.deck-footer .nav { display: flex; align-items: center; gap: calc(6px * var(--k, 1)); flex: none; }
+.deck-footer .num {
+  font-family: var(--font-head); font-size: calc(22px * var(--k, 1));
+  margin-right: calc(10px * var(--k, 1)); font-variant-numeric: tabular-nums;
 }
-.reveal .credit.ref::before { content: "Reference"; background: var(--mint); }
-.reveal .credit span + span::before { content: " · "; color: var(--line); }
-.reveal .credit a { color: var(--ink-dim); border-bottom-color: rgba(142, 132, 163, 0.4); }
+.deck-footer button {
+  display: grid; place-items: center; cursor: pointer;
+  width: calc(44px * var(--k, 1)); height: calc(44px * var(--k, 1));
+  background: none; border: 0; padding: 0; color: var(--ink-dim);
+}
+.deck-footer button:hover { color: var(--lavender); }
+.deck-footer button:disabled { opacity: 0.3; cursor: default; }
+.deck-footer svg { width: 55%; height: 55%; }
 
-.reveal .slide-number {
-  right: 56px; bottom: 34px; left: auto; top: auto;
-  background: transparent; color: var(--ink-dim);
-  font-family: var(--font-head); font-size: 22px;
-}
-.reveal .slide-number a { border-bottom: none; }
 .reveal .progress { height: 6px; color: transparent; }
 .reveal .progress span { background: var(--rainbow); }
-.reveal .controls { color: var(--lavender); }
+
+/* PDF export: no live footer; each page carries its own credit line */
+html.print-pdf .deck-footer, html.reveal-print .deck-footer { display: none; }
+html.print-pdf .reveal .slides .credit, html.reveal-print .reveal .slides .credit {
+  display: block; position: absolute; left: var(--pad-x); right: var(--pad-x); bottom: 36px;
+  font-size: 19px; color: var(--ink-dim);
+}
 
 /* ---------- Title, section, Q&A ---------- */
 .reveal section.title-slide, .reveal section.section-slide, .reveal section.qa-slide {
@@ -236,7 +252,7 @@
 .anim-full { height: calc(100% - 140px); }
 .reveal .slides > section.anim-slide { padding-bottom: 90px; }
 .anim .anim-controls {
-  position: absolute; left: 0; bottom: -60px; display: flex; gap: 12px; align-items: center;
+  position: absolute; left: 0; bottom: -52px; display: flex; gap: 12px; align-items: center;
   font-size: 18px; color: var(--ink-dim); opacity: 0.35; transition: opacity 0.2s;
 }
 .anim .anim-controls:hover { opacity: 1; }
@@ -250,3 +266,4 @@
 
 /* Print / PDF export: credits stay at the bottom of each page */
 @media print { .anim .anim-controls { display: none; } }
+.deck-footer i, .reveal .credit i { font-style: italic; }
