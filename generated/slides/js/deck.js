@@ -149,4 +149,83 @@
 
   // For screenshots and tests
   window.deckAnimations = instances;
+
+  // Image viewer: tap or click an image to open it full screen. Pinch or scroll to
+  // zoom, drag to pan, double-tap to toggle zoom, tap the background or press Esc to close.
+  // Does its own zooming, so it also works where the page itself can't be pinch-zoomed.
+  (function viewer() {
+    const box = document.createElement("div");
+    box.className = "viewer";
+    box.innerHTML = '<img alt=""><button class="viewer-close" aria-label="Close">×</button>';
+    document.body.appendChild(box);
+    const img = box.querySelector("img");
+    let k = 1, x = 0, y = 0;
+    const pts = new Map();
+    let start = null, lastTap = 0, moved = false;
+    const apply = () => { img.style.transform = `translate(${x}px, ${y}px) scale(${k})`; };
+    const reset = () => { k = 1; x = 0; y = 0; apply(); };
+    const open = (src, alt) => { img.src = src; img.alt = alt || ""; reset(); box.classList.add("open"); };
+    const close = () => { box.classList.remove("open"); pts.clear(); };
+    const zoomAt = (nk, cx, cy) => {
+      nk = Math.min(8, Math.max(1, nk));
+      const r = box.getBoundingClientRect(), ox = cx - r.width / 2, oy = cy - r.height / 2;
+      x = ox - (ox - x) * nk / k; y = oy - (oy - y) * nk / k; k = nk;
+      if (k === 1) { x = 0; y = 0; }
+      apply();
+    };
+    document.querySelector(".reveal .slides").addEventListener("click", (e) => {
+      const t = e.target.closest("img");
+      if (t && !t.closest(".anim")) { e.preventDefault(); open(t.currentSrc || t.src, t.alt); }
+    });
+    box.querySelector(".viewer-close").addEventListener("click", close);
+    box.addEventListener("keydown", (e) => e.stopPropagation());
+    document.addEventListener("keydown", (e) => {
+      if (!box.classList.contains("open")) return;
+      e.stopImmediatePropagation();   // no slide navigation while the viewer is open
+      if (e.key === "Escape") close();
+    }, true);
+    box.addEventListener("wheel", (e) => { e.preventDefault(); zoomAt(k * Math.exp(-e.deltaY / 300), e.clientX, e.clientY); },
+      { passive: false });
+    box.addEventListener("pointerdown", (e) => {
+      if (e.target.closest(".viewer-close")) return;
+      box.setPointerCapture(e.pointerId);
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      moved = false;
+      start = { k, x, y, pts: new Map([...pts].map(([i, p]) => [i, { ...p }])) };
+    });
+    box.addEventListener("pointermove", (e) => {
+      if (!pts.has(e.pointerId)) return;
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const cur = [...pts.values()], st = [...start.pts.values()];
+      if (cur.length >= 2 && st.length >= 2) {
+        const d0 = Math.hypot(st[0].x - st[1].x, st[0].y - st[1].y);
+        const d1 = Math.hypot(cur[0].x - cur[1].x, cur[0].y - cur[1].y);
+        const c0 = { x: (st[0].x + st[1].x) / 2, y: (st[0].y + st[1].y) / 2 };
+        const c1 = { x: (cur[0].x + cur[1].x) / 2, y: (cur[0].y + cur[1].y) / 2 };
+        k = start.k; x = start.x; y = start.y;
+        zoomAt(start.k * d1 / d0, c0.x, c0.y);
+        x += c1.x - c0.x; y += c1.y - c0.y; apply();
+        moved = true;
+      } else if (cur.length === 1 && st.length === 1) {
+        const dx = cur[0].x - st[0].x, dy = cur[0].y - st[0].y;
+        if (Math.hypot(dx, dy) > 6) moved = true;
+        if (k > 1) { x = start.x + dx; y = start.y + dy; apply(); }
+      }
+    });
+    const up = (e) => {
+      if (!pts.has(e.pointerId)) return;
+      pts.delete(e.pointerId);
+      start = { k, x, y, pts: new Map([...pts].map(([i, p]) => [i, { ...p }])) };
+      if (pts.size || moved || e.type === "pointercancel") return;
+      const now = Date.now();
+      if (now - lastTap < 300) { zoomAt(k > 1 ? 1 : 2.5, e.clientX, e.clientY); lastTap = 0; }
+      else {
+        lastTap = now;
+        const onImg = e.target === img;
+        setTimeout(() => { if (lastTap === now && !onImg && k === 1) close(); }, 300);
+      }
+    };
+    box.addEventListener("pointerup", up);
+    box.addEventListener("pointercancel", up);
+  })();
 })();

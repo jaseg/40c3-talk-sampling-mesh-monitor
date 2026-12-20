@@ -16,6 +16,8 @@ straight from a checkout. Images are referenced from the repository root (`../..
   press after that goes to the next slide. Hover the bottom left corner of the animation for play / restart /
   speed controls. Transitions between slides are instant.
 * On opening, the deck preloads all images behind a short loading screen.
+* Tap or click an image to view it full screen: pinch or scroll to zoom, drag to pan, double-tap to toggle zoom,
+  tap the background or press `Esc` to close.
 * PDF export: open `index.html?print-pdf` in Chromium and print to PDF.
 
 ## Layout

@@ -307,3 +307,14 @@ html.print-pdf .reveal .slides .credit, html.reveal-print .reveal .slides .credi
 .preload-bar span { display: block; height: 100%; width: 0;
   background: linear-gradient(90deg, #f5a9c8, #f9c3a0, #f8e3a1, #a8e6cf, #9fd3f5, #c3b1f5); transition: width 0.2s; }
 @media print { .preload { display: none; } }
+
+/* Full-screen image viewer (js/deck.js) */
+.reveal .slides img:not(.anim img) { cursor: zoom-in; }
+.viewer { position: fixed; inset: 0; z-index: 90; background: rgba(12, 9, 18, 0.96); display: none;
+  align-items: center; justify-content: center; overflow: hidden; touch-action: none; }
+.viewer.open { display: flex; }
+.viewer img { max-width: 96vw; max-height: 96vh; transform-origin: center; user-select: none;
+  -webkit-user-drag: none; pointer-events: auto; }
+.viewer-close { position: absolute; top: 12px; right: 16px; width: 44px; height: 44px; border: 0; border-radius: 22px;
+  background: rgba(58, 49, 80, 0.8); color: #f1ecf8; font: 28px/44px Inter, sans-serif; cursor: pointer; }
+@media print { .viewer { display: none !important; } }
