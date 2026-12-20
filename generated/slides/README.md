@@ -64,7 +64,9 @@ python3 generated/slides/tools/dark_svgs.py
 ```
 
 Scans are shown in dark mode by the `scan-dark` / `scan-dark-paper` SVG filters at the top of `index.html`
-(CSS class `scan`, plus `paper` for photographed pages); the image files themselves stay unchanged.
+(CSS class `scan`, plus `paper` for photographed pages); the image files themselves stay unchanged. Yellow
+marker highlights are detected by colour and kept as light highlights with dark text, and a thin outline marks
+the edge of each scan.
 
 Both scripts read the originals from the repository root and write to `generated/slides/img/`. `flatten_scans.py` needs
 Pillow, numpy and Node with Playwright.

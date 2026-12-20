@@ -10,30 +10,52 @@
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <!-- Dark mode for scans: invert, rotate hues back, then map black/white to the slide background/ink -->
+  <!-- Dark mode for scans (CSS class "scan"; "scan paper" for photographed pages). Yellow
+       marker highlights are kept as butter-coloured highlights with dark text. -->
   <filter id="scan-dark" color-interpolation-filters="sRGB">
-    <feColorMatrix type="matrix" values="-1 0 0 0 1  0 -1 0 0 1  0 0 -1 0 1  0 0 0 1 0"/>
+    <feOffset in="SourceGraphic" dx="0" dy="0" result="src"/>
+    <!-- dark branch: invert, rotate hues back, map black/white to ink/background -->
+    <feColorMatrix in="src" type="matrix" values="-1 0 0 0 1  0 -1 0 0 1  0 0 -1 0 1  0 0 0 1 0"/>
     <feColorMatrix type="hueRotate" values="180"/>
     <feComponentTransfer>
       <feFuncR type="linear" slope="0.820" intercept="0.082"/>
       <feFuncG type="linear" slope="0.808" intercept="0.067"/>
       <feFuncB type="linear" slope="0.827" intercept="0.114"/>
     </feComponentTransfer>
+    <feComposite in2="SourceGraphic" operator="in" result="dark"/>
+    <!-- highlight mask: yellow pixels, closed so that the text inside a highlight is included -->
+    <feColorMatrix in="src" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2 2 -4 0 -1" result="ymask"/>
+    <feMorphology operator="dilate" radius="5"/>
+    <feMorphology operator="erode" radius="4" result="hmask"/>
+    <!-- highlight branch: keep the marker look, yellow becomes butter, text becomes background-dark -->
+    <feColorMatrix in="src" type="matrix" values="0.4455 0.4455 0 0 0.082  0.4115 0.4115 0 0 0.067  0.2585 0.2585 0 0 0.114  0 0 0 1 0"/>
+    <feComposite in2="hmask" operator="in" result="hl"/>
+    <feMerge><feMergeNode in="dark"/><feMergeNode in="hl"/></feMerge>
   </filter>
-  <!-- Same for photographed pages: first stretch the (slightly yellow) grey paper to white -->
   <filter id="scan-dark-paper" color-interpolation-filters="sRGB">
-    <feComponentTransfer>
+    <!-- photographed page: first stretch the (slightly yellow) grey paper to white -->
+    <feComponentTransfer in="SourceGraphic" result="src">
       <feFuncR type="linear" slope="1.37" intercept="-0.135"/>
       <feFuncG type="linear" slope="1.44" intercept="-0.155"/>
       <feFuncB type="linear" slope="1.54" intercept="-0.183"/>
     </feComponentTransfer>
-    <feColorMatrix type="matrix" values="-1 0 0 0 1  0 -1 0 0 1  0 0 -1 0 1  0 0 0 1 0"/>
+    <!-- dark branch: invert, rotate hues back, map black/white to ink/background -->
+    <feColorMatrix in="src" type="matrix" values="-1 0 0 0 1  0 -1 0 0 1  0 0 -1 0 1  0 0 0 1 0"/>
     <feColorMatrix type="hueRotate" values="180"/>
     <feComponentTransfer>
       <feFuncR type="linear" slope="0.820" intercept="0.082"/>
       <feFuncG type="linear" slope="0.808" intercept="0.067"/>
       <feFuncB type="linear" slope="0.827" intercept="0.114"/>
     </feComponentTransfer>
+    <feComposite in2="SourceGraphic" operator="in" result="dark"/>
+    <!-- highlight mask: yellow pixels, closed so that the text inside a highlight is included -->
+    <feColorMatrix in="src" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2 2 -4 0 -1" result="ymask"/>
+    <feMorphology operator="dilate" radius="5"/>
+    <feMorphology operator="erode" radius="4" result="hmask"/>
+    <!-- highlight branch: keep the marker look, yellow becomes butter, text becomes background-dark -->
+    <feColorMatrix in="src" type="matrix" values="0.4455 0.4455 0 0 0.082  0.4115 0.4115 0 0 0.067  0.2585 0.2585 0 0 0.114  0 0 0 1 0"/>
+    <feComposite in2="hmask" operator="in" result="hl"/>
+    <feMerge><feMergeNode in="dark"/><feMergeNode in="hl"/></feMerge>
   </filter>
 </svg>
 <div class="reveal">

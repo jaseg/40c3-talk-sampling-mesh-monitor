@@ -159,6 +159,8 @@
 .reveal img.fixed, .reveal .scan { max-width: none; max-height: none; }
 .reveal .scan { display: block; background: #fff; filter: url(#scan-dark); }
 .reveal .scan.paper { filter: url(#scan-dark-paper); }
+/* the outline is drawn through the scan filter too: this light grey comes out as a muted lavender */
+.reveal .scan { outline: 2px solid #9a90a8; outline-offset: 0; }
 
 /* Plots with captions */
 .plots { display: grid; gap: 56px; justify-content: center; align-items: end; margin-top: 24px; }
