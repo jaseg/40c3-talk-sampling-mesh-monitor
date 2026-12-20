@@ -1,21 +1,21 @@
 // Animated security-mesh slide background: a precomputed yanartas-pillowbox mesh
-// (meshes/*.js) drawn dim, with a few muted pulses chasing along its traces and
+// (meshes/*.js) drawn dim, with muted pulses chasing along its traces and
 // leaving fading trails behind. No keep-outs: content sits on top and relies on
 // contrast.
 //
-//   const bg = meshBackground(canvas, MESHES.p14n2, { pulses: 4 });
+//   const bg = meshBackground(canvas, MESHES.p14n2, { pulses: 15 });
 //   bg.stop();
 (function () {
   const DEFAULTS = {
     background: '#15111d',
     traceColor: '#2c2538',     // the mesh itself: barely above the #15111d background
     traceWidth: null,          // px at 1920x1080; null: pitch / 4 (trace:space 1:3)
-    pulseColor: [126, 178, 170], // muted sage/teal, contrasting with the warm palette
-    pulseAlpha: 0.55,
-    pulses: 4,
-    speed: [140, 260],         // px/s along the trace, at 1920x1080
+    pulseColor: [112, 150, 148], // muted grey-teal, contrasting with the warm palette
+    pulseAlpha: 0.3,
+    pulses: 15,
+    speed: 200,                // px/s along the trace, at 1920x1080
     trail: 520,                // px of fading trail behind each pulse
-    life: [9, 16],             // s a pulse lives before it fades and respawns elsewhere
+    jitter: 0.15,              // random offset of each pulse, as a share of their spacing
     still: false,              // true: draw one still frame (e.g. for prefers-reduced-motion)
   };
 
@@ -31,21 +31,23 @@
     let scale = 1, ox = 0, oy = 0, raf = 0, last = 0;
     const reduced = !!o.still;
 
-    function rand(a, b) { return a + Math.random() * (b - a); }
+    // All traces end to end are one long track (their ends meet at the hidden exit
+    // cell). The pulses sit evenly spaced along it, the whole set shifted by a random
+    // phase and each pulse by a little jitter, wrapping round modulo its length; they
+    // all move at the same speed, so the spacing holds.
+    const starts = [];
+    lens.reduce((acc, l) => (starts.push(acc), acc + l), 0);
+    const phase = Math.random() * total;
+    const pulses = Array.from({ length: o.pulses }, (_, k) => ({
+      pos: (phase + (k + (Math.random() * 2 - 1) * o.jitter) * total / o.pulses + total) % total,
+    }));
+    let age = 0;
 
-    function spawn(p) {
-      // pick a trace weighted by length, a random place and direction on it
-      let r = Math.random() * total, k = 0;
-      while (r > lens[k]) { r -= lens[k]; k++; }
-      p.net = k; p.pos = r; p.dir = Math.random() < 0.5 ? -1 : 1;
-      p.speed = rand(o.speed[0], o.speed[1]);
-      p.age = 0; p.life = rand(o.life[0], o.life[1]);
-      return p;
+    function locate(g) { // global point index -> [net, local index]
+      let k = 0;
+      while (k + 1 < starts.length && g >= starts[k + 1]) k++;
+      return [k, g - starts[k]];
     }
-    // stagger the first pulses so they don't all appear at once
-    const pulses = Array.from({ length: o.pulses }, () => {
-      const p = spawn({}); p.age = -Math.random() * 4; return p;
-    });
 
     function layout() {
       const dpr = window.devicePixelRatio || 1;
@@ -65,32 +67,25 @@
       }
     }
 
-    function drawPulse(p) {
-      const n = nets[p.net], len = lens[p.net];
-      // envelope: fade in over 1.5 s, out over the last 2 s of its life
-      const env = Math.max(0, Math.min(1, p.age / 1.5, (p.life - p.age) / 2));
-      if (env <= 0) return;
+    function drawPulse(p, env) {
+      const [k, i0] = locate(Math.floor(p.pos));
+      const n = nets[k];
       const pts = Math.round(o.trail / step), chunks = 24, per = Math.ceil(pts / chunks);
       const [r, g, bl] = o.pulseColor;
+      ctx.lineWidth = tw;
       for (let c = 0; c < chunks; c++) {
         const a = o.pulseAlpha * env * Math.pow(1 - c / chunks, 1.6);
         ctx.strokeStyle = `rgba(${r},${g},${bl},${a.toFixed(3)})`;
-        ctx.lineWidth = tw * 1.1;
         ctx.beginPath();
         for (let j = 0; j <= per; j++) {
-          let i = Math.round(p.pos) - p.dir * (c * per + j);
-          if (i < 0 || i >= len) break; // traces end at the (hidden) exit cell
-          const x = n[2 * i], y = n[2 * i + 1];
-          j ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+          const i = i0 - (c * per + j);
+          if (i < 0) break; // (the trail ends where this trace starts, at the hidden exit)
+          j ? ctx.lineTo(n[2 * i], n[2 * i + 1]) : ctx.moveTo(n[2 * i], n[2 * i + 1]);
         }
         ctx.stroke();
       }
-      // a soft head
-      const i = Math.round(p.pos);
-      if (i >= 0 && i < len) {
-        ctx.fillStyle = `rgba(${r},${g},${bl},${(0.35 * env).toFixed(3)})`;
-        ctx.beginPath(); ctx.arc(n[2 * i], n[2 * i + 1], tw * 2.2, 0, 2 * Math.PI); ctx.fill();
-      }
+      ctx.fillStyle = `rgba(${r},${g},${bl},${(0.4 * o.pulseAlpha * env).toFixed(3)})`;
+      ctx.beginPath(); ctx.arc(n[2 * i0], n[2 * i0 + 1], tw * 1.6, 0, 2 * Math.PI); ctx.fill();
     }
 
     function frame(t) {
@@ -102,13 +97,14 @@
       ctx.setTransform(scale, 0, 0, scale, ox, oy);
       ctx.lineJoin = 'round';
       ctx.lineCap = 'butt'; // (round caps would bead where the trail's chunks meet)
-      for (const p of pulses) {
-        p.age += dt;
-        if (p.age > 0) p.pos += p.dir * p.speed * dt / step;
-        if (p.age > p.life || p.pos < 0 || p.pos >= lens[p.net]) { spawn(p); continue; }
-        drawPulse(p);
-      }
+      advance(dt);
+      const env = reduced ? 1 : Math.min(1, age / 1.5); // fade in on load
+      for (const p of pulses) drawPulse(p, env);
       if (!reduced && running) schedule();
+    }
+    function advance(dt) {
+      age += dt;
+      for (const p of pulses) p.pos = (p.pos + o.speed * dt / step) % total;
     }
     let running = true, timer = 0, rafSeen = false;
     function schedule() {
@@ -120,7 +116,6 @@
     layout();
     const ro = window.ResizeObserver ? new ResizeObserver(layout) : null;
     ro ? ro.observe(canvas) : window.addEventListener('resize', layout);
-    if (reduced) pulses.forEach((p) => { p.age = p.life / 2; });
     schedule();
     return {
       stop() {
@@ -128,7 +123,7 @@
         ro ? ro.disconnect() : window.removeEventListener('resize', layout);
       },
       // for rendering stills/videos: advance by dt seconds and draw
-      step(dt) { last = 0; for (const p of pulses) { p.age += dt; p.pos += p.age > 0 ? p.dir * p.speed * dt / step : 0; } frame(0); },
+      step(dt) { last = 0; advance(dt); frame(0); },
       pulses,
     };
   }

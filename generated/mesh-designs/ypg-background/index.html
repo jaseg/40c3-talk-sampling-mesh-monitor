@@ -35,7 +35,7 @@
   if (q.get('demo') === '0') document.getElementById('demo').remove();
   const mesh = MESHES[q.get('mesh')] || MESHES.p14n2;
   window.bg = meshBackground(document.getElementById('bg'), mesh, {
-    pulses: +(q.get('pulses') || 4),
+    pulses: +(q.get('pulses') || 15),
     still: q.get('still') === '1',
   });
 </script>
