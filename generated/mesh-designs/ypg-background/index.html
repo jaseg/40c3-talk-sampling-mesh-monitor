@@ -27,7 +27,7 @@
 <script>
   const q = new URLSearchParams(location.search);
   if (q.get('demo') === '0') document.getElementById('demo').remove();
-  const mesh = MESHES[q.get('mesh') || 'p14n2'];
+  const mesh = MESHES[q.get('mesh')] || MESHES.p14n2;
   window.bg = meshBackground(document.getElementById('bg'), mesh, {
     pulses: +(q.get('pulses') || 4),
   });

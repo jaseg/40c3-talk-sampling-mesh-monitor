@@ -29,4 +29,6 @@ pillowbox-generator checkout after `uv sync`:
 
 All four meshes take about 25 s together.
 
+`standalone.html` is the same page with the default mesh and script inlined into one file, for viewers that cannot load the separate script files.
+
 `preview_p14n2.mp4` is a 10 s capture.
