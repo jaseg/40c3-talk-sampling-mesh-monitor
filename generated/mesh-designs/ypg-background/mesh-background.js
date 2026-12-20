@@ -16,6 +16,7 @@
     speed: [140, 260],         // px/s along the trace, at 1920x1080
     trail: 520,                // px of fading trail behind each pulse
     life: [9, 16],             // s a pulse lives before it fades and respawns elsewhere
+    still: false,              // true: draw one still frame (e.g. for prefers-reduced-motion)
   };
 
   function meshBackground(canvas, mesh, opts) {
@@ -28,7 +29,7 @@
     const ctx = canvas.getContext('2d');
     const base = document.createElement('canvas');
     let scale = 1, ox = 0, oy = 0, raf = 0, last = 0;
-    const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduced = !!o.still;
 
     function rand(a, b) { return a + Math.random() * (b - a); }
 
@@ -48,7 +49,7 @@
 
     function layout() {
       const dpr = window.devicePixelRatio || 1;
-      const cw = canvas.clientWidth, ch = canvas.clientHeight;
+      const cw = canvas.clientWidth || W, ch = canvas.clientHeight || H;
       canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
       scale = Math.max(canvas.width / W, canvas.height / H); // cover
       ox = (canvas.width - W * scale) / 2; oy = (canvas.height - H * scale) / 2;
@@ -107,15 +108,25 @@
         if (p.age > p.life || p.pos < 0 || p.pos >= lens[p.net]) { spawn(p); continue; }
         drawPulse(p);
       }
-      if (!reduced) raf = requestAnimationFrame(frame);
+      if (!reduced && running) schedule();
+    }
+    let running = true, timer = 0, rafSeen = false;
+    function schedule() {
+      raf = requestAnimationFrame((t) => { rafSeen = true; clearTimeout(timer); frame(t); });
+      // (some embedded webviews never run rAF: fall back to a timer)
+      if (!rafSeen) timer = setTimeout(() => { cancelAnimationFrame(raf); frame(performance.now()); }, 40);
     }
 
     layout();
-    window.addEventListener('resize', layout);
+    const ro = window.ResizeObserver ? new ResizeObserver(layout) : null;
+    ro ? ro.observe(canvas) : window.addEventListener('resize', layout);
     if (reduced) pulses.forEach((p) => { p.age = p.life / 2; });
-    raf = requestAnimationFrame(frame);
+    schedule();
     return {
-      stop() { cancelAnimationFrame(raf); window.removeEventListener('resize', layout); },
+      stop() {
+        running = false; cancelAnimationFrame(raf); clearTimeout(timer);
+        ro ? ro.disconnect() : window.removeEventListener('resize', layout);
+      },
       // for rendering stills/videos: advance by dt seconds and draw
       step(dt) { last = 0; for (const p of pulses) { p.age += dt; p.pos += p.age > 0 ? p.dir * p.speed * dt / step : 0; } frame(0); },
       pulses,

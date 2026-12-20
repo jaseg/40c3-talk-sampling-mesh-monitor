@@ -15,12 +15,13 @@ Open `index.html` in a browser. Query parameters:
   (10 or 14 px at 1920x1080) and the number of traces per ribbon (2 or 4).
 * `&pulses=4` sets the number of simultaneous pulses.
 * `&demo=0` hides the demo text.
+* `&still=1` draws one still frame instead of animating.
 
 To use it in the deck, include one `meshes/<name>.js` file and `mesh-background.js`, put a
 full-slide `<canvas>` behind the content, and call `meshBackground(canvas, MESHES.p14n2, {...})`.
 The options (colours, alpha, speed, trail length, lifetime) are listed at the top of
-`mesh-background.js`. The canvas covers its box like CSS `background-size: cover`. With
-`prefers-reduced-motion` set, it renders a still frame.
+`mesh-background.js`. The canvas covers its box like CSS `background-size: cover`; the demo page puts it in a fixed 16:9
+slide stage, letterboxed into the window. Pass `still: true` (or `?still=1`) for a single still frame.
 
 To regenerate the meshes (seeds are fixed, so the output is reproducible), run this from a
 pillowbox-generator checkout after `uv sync`:

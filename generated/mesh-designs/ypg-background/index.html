@@ -4,12 +4,15 @@
 <meta charset="utf-8">
 <title>Mesh background</title>
 <style>
-  html, body { margin: 0; height: 100%; background: #15111d; overflow: hidden; }
-  #bg { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  /* a fixed 16:9 slide, letterboxed into the window; everything inside scales with it */
+  .stage { position: absolute; inset: 0; margin: auto; width: min(100vw, 177.78vh); height: min(56.25vw, 100vh);
+           overflow: hidden; background: #15111d; container-type: size; }
+  #bg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .slide { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: center;
-           padding-left: 6.25vw; font-family: 'Space Grotesk', 'Inter Display', sans-serif; color: #f1ecf8; }
-  h1 { font-size: 6.25vw; margin: 0; font-weight: 700; }
-  p { font-size: 2.1vw; margin: 0.6em 0 0; color: #a59cb5; }
+           padding-left: 6.25cqw; font-family: 'Space Grotesk', 'Inter Display', sans-serif; color: #f1ecf8; }
+  h1 { font-size: 6.25cqw; margin: 0; font-weight: 700; }
+  p { font-size: 2.1cqw; margin: 0.6em 0 0; color: #a59cb5; }
 </style>
 <!-- precomputed meshes: pick one with ?mesh=p10n2|p10n4|p14n2|p14n4 -->
 <script src="meshes/p10n2.js"></script>
@@ -19,10 +22,12 @@
 <script src="mesh-background.js"></script>
 </head>
 <body>
-<canvas id="bg"></canvas>
-<div class="slide" id="demo">
-  <h1>Questions?</h1>
-  <p>ashen@jaseg.de</p>
+<div class="stage">
+  <canvas id="bg"></canvas>
+  <div class="slide" id="demo">
+    <h1>Questions?</h1>
+    <p>ashen@jaseg.de</p>
+  </div>
 </div>
 <script>
   const q = new URLSearchParams(location.search);
@@ -30,6 +35,7 @@
   const mesh = MESHES[q.get('mesh')] || MESHES.p14n2;
   window.bg = meshBackground(document.getElementById('bg'), mesh, {
     pulses: +(q.get('pulses') || 4),
+    still: q.get('still') === '1',
   });
 </script>
 </body>
