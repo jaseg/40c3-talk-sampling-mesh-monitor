@@ -9,55 +9,6 @@
 <link rel="stylesheet" href="css/theme.css">
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <!-- Dark mode for scans (CSS class "scan"; "scan paper" for photographed pages). Yellow
-       marker highlights are kept as butter-coloured highlights with dark text. -->
-  <filter id="scan-dark" color-interpolation-filters="sRGB">
-    <feOffset in="SourceGraphic" dx="0" dy="0" result="src"/>
-    <!-- dark branch: invert, rotate hues back, map black/white to ink/background -->
-    <feColorMatrix in="src" type="matrix" values="-1 0 0 0 1  0 -1 0 0 1  0 0 -1 0 1  0 0 0 1 0"/>
-    <feColorMatrix type="hueRotate" values="180"/>
-    <feComponentTransfer>
-      <feFuncR type="linear" slope="0.820" intercept="0.082"/>
-      <feFuncG type="linear" slope="0.808" intercept="0.067"/>
-      <feFuncB type="linear" slope="0.827" intercept="0.114"/>
-    </feComponentTransfer>
-    <feComposite in2="SourceGraphic" operator="in" result="dark"/>
-    <!-- highlight mask: yellow pixels, closed so that the text inside a highlight is included -->
-    <feColorMatrix in="src" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2 2 -4 0 -1" result="ymask"/>
-    <feMorphology operator="dilate" radius="5"/>
-    <feMorphology operator="erode" radius="4" result="hmask"/>
-    <!-- highlight branch: keep the marker look, yellow becomes butter, text becomes background-dark -->
-    <feColorMatrix in="src" type="matrix" values="0.4455 0.4455 0 0 0.082  0.4115 0.4115 0 0 0.067  0.2585 0.2585 0 0 0.114  0 0 0 1 0"/>
-    <feComposite in2="hmask" operator="in" result="hl"/>
-    <feMerge><feMergeNode in="dark"/><feMergeNode in="hl"/></feMerge>
-  </filter>
-  <filter id="scan-dark-paper" color-interpolation-filters="sRGB">
-    <!-- photographed page: first stretch the (slightly yellow) grey paper to white -->
-    <feComponentTransfer in="SourceGraphic" result="src">
-      <feFuncR type="linear" slope="1.37" intercept="-0.135"/>
-      <feFuncG type="linear" slope="1.44" intercept="-0.155"/>
-      <feFuncB type="linear" slope="1.54" intercept="-0.183"/>
-    </feComponentTransfer>
-    <!-- dark branch: invert, rotate hues back, map black/white to ink/background -->
-    <feColorMatrix in="src" type="matrix" values="-1 0 0 0 1  0 -1 0 0 1  0 0 -1 0 1  0 0 0 1 0"/>
-    <feColorMatrix type="hueRotate" values="180"/>
-    <feComponentTransfer>
-      <feFuncR type="linear" slope="0.820" intercept="0.082"/>
-      <feFuncG type="linear" slope="0.808" intercept="0.067"/>
-      <feFuncB type="linear" slope="0.827" intercept="0.114"/>
-    </feComponentTransfer>
-    <feComposite in2="SourceGraphic" operator="in" result="dark"/>
-    <!-- highlight mask: yellow pixels, closed so that the text inside a highlight is included -->
-    <feColorMatrix in="src" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2 2 -4 0 -1" result="ymask"/>
-    <feMorphology operator="dilate" radius="5"/>
-    <feMorphology operator="erode" radius="4" result="hmask"/>
-    <!-- highlight branch: keep the marker look, yellow becomes butter, text becomes background-dark -->
-    <feColorMatrix in="src" type="matrix" values="0.4455 0.4455 0 0 0.082  0.4115 0.4115 0 0 0.067  0.2585 0.2585 0 0 0.114  0 0 0 1 0"/>
-    <feComposite in2="hmask" operator="in" result="hl"/>
-    <feMerge><feMergeNode in="dark"/><feMergeNode in="hl"/></feMerge>
-  </filter>
-</svg>
 <div class="reveal">
 <div class="slides">
 
@@ -76,12 +27,7 @@
 <section>
   <h2>30 Minutes</h2>
   <div class="media" style="height: calc(100% - 140px)">
-    <div class="scan" style="width: 100%">
-      <svg viewBox="140 105 600 150" style="display:block; width:100%; height:auto" role="img"
-           aria-label="Boak lecture excerpt: the best we can generally afford can stand up to a covert penetration effort by an expert only for 30 minutes or so">
-        <image href="../../boak-crop.svg" x="0" y="0" width="814.08" height="1055.68"/>
-      </svg>
-    </div>
+    <img class="scan" style="width: 1680px; height: 420px" src="img/dark/boak-30-minutes.png" alt="Boak lecture excerpt: the best we can generally afford can stand up to a covert penetration effort by an expert only for 30 minutes or so">
   </div>
   <p class="credit"><span>David G. Boak, <i>A History of U.S. Communications Security</i> (The David G. Boak Lectures), Vol.&nbsp;II, NSA, 1981</span></p>
 </section>
@@ -95,10 +41,7 @@
       <li>Can't prevent access? Then penalize it</li>
       <li>Priority: not <em>prevention</em>, but <em>detection</em></li>
     </ul>
-    <svg class="scan" viewBox="130 70 560 470" style="height: 640px" role="img" aria-label="Title page: A History of U.S. Communications Security, The David G. Boak Lectures, Volume II">
-      <rect x="130" y="70" width="560" height="470" fill="#fff"/>
-      <image href="../../boak-title.svg" x="0" y="0" width="816" height="1056"/>
-    </svg>
+    <img class="scan" style="width: 763px; height: 640px" src="img/dark/boak-title.png" alt="Title page: A History of U.S. Communications Security, The David G. Boak Lectures, Volume II">
   </div>
   <p class="credit"><span>David G. Boak, <i>A History of U.S. Communications Security</i> (The David G. Boak Lectures), Vol.&nbsp;II, NSA, 1981</span></p>
 </section>
@@ -150,7 +93,7 @@
         </ul>
       </li>
     </ul>
-    <img class="scan paper" style="width: 1000px" src="img/pal-membrane-figure.png" alt="Figure: internal active protection systems, with the membrane highlighted">
+    <img class="scan" style="width: 1000px; height: 671px" src="img/dark/pal-membrane-figure.png" alt="Figure: internal active protection systems, with the membrane highlighted">
   </div>
   <p class="credit"><span>Ashton Carter et al., eds., <i>Managing Nuclear Operations</i>, Brookings Institution, Washington, D.C., 1987, ISBN 978-0-8157-1313-5</span></p>
 </section>
@@ -166,7 +109,7 @@
         </ul>
       </div>
     </div>
-    <img class="scan" src="img/US112705-drawings-page-1-trim.png" alt="Drawing from US patent 112705: electro-magnetic alarms">
+    <img class="scan" style="width: 551px; height: 928px" src="img/dark/US112705-drawings-page-1.png" alt="Drawing from US patent 112705: electro-magnetic alarms">
   </div>
   <p class="credit"><span>US Patent 112,705, inventor: William B. Guernsey</span></p>
 </section>
@@ -175,7 +118,7 @@
   <h2>Tamper Sensor History</h2>
   <p>1866: the meandering trace layout of today's meshes, already patented</p>
   <div class="media" style="height: 580px">
-    <img class="scan" src="../../1866_patent_1.svg" alt="Abridgment of GB patent 1866 No. 717" style="height: 100%">
+    <img class="scan" style="width: 1041px; height: 580px" src="img/dark/1866_patent_1.png" alt="Abridgment of GB patent 1866 No. 717">
   </div>
   <p class="credit"><span>GB Patent 1866 No.&nbsp;717, inventor: Thomas Bewsher Moxon, from <i>Patents for Inventions. Abridgments of Specifications relating to Safes, Strong Rooms, Tills</i>, British Patent Office, 1873, via archive.org</span></p>
 </section>
@@ -211,7 +154,7 @@
         </ul>
       </div>
     </div>
-    <img class="scan" src="img/US3772674-drawings-page-3-trim.png" alt="Drawing from US patent 3772674">
+    <img class="scan" style="width: 551px; height: 928px" src="img/dark/US3772674-drawings-page-3.png" alt="Drawing from US patent 3772674">
   </div>
   <p class="credit"><span>US Patent 3,772,674 A, inventor: Albert M. Jackson, Lockheed Martin Corp.</span></p>
 </section>
@@ -241,7 +184,7 @@
         <img class="photo fixed" style="height: 400px; width: auto" src="../../utimaco-guts.jpg" alt="Inside a utimaco HSM">
       </div>
     </div>
-    <img class="scan" src="img/US3610808-drawings-page-4-trim.png" alt="Drawing from US patent 3610808: mesh with Wheatstone bridge">
+    <img class="scan" style="width: 557px; height: 928px" src="img/dark/US3610808-drawings-page-4.png" alt="Drawing from US patent 3610808: mesh with Wheatstone bridge">
   </div>
   <p class="credit"><span>US Patent 3,610,808, inventor: Elwood R. Horwinski, Lewis Engineering Co.</span><span>Own work, utimaco FIPS 140-2 Level 4 HSM, circa 2011</span></p>
 </section>
@@ -435,7 +378,7 @@
     <li>Solution: a <em>clip line</em></li>
   </ul>
   <div class="media-row" style="margin-top: 36px">
-    <img class="scan" style="width: 1150px" src="img/tek-clip-line-strobe.png" alt="Tektronix 3S1 strobe pulse generator with the strobe clip line highlighted">
+    <img class="scan" style="width: 1150px; height: 498px" src="img/dark/tek-clip-line-strobe.png" alt="Tektronix 3S1 strobe pulse generator with the strobe clip line highlighted">
   </div>
   <p class="credit"><span>Tektronix, <i>Circuit Concepts: Sampling Oscilloscope Circuits</i>, part no. 062-1172-00, p.&nbsp;77, Fig.&nbsp;3-4, "3S1 Gate Generators"</span></p>
 </section>

@@ -15,6 +15,7 @@ straight from a checkout. Images are referenced from the repository root (`../..
 * **TDR** slides: the animation waits on the slide. The next press (or a click on the animation) starts it; the
   press after that goes to the next slide. Hover the bottom left corner of the animation for play / restart /
   speed controls. Transitions between slides are instant.
+* On opening, the deck preloads all images behind a short loading screen.
 * PDF export: open `index.html?print-pdf` in Chromium and print to PDF.
 
 ## Layout
@@ -32,6 +33,7 @@ straight from a checkout. Images are referenced from the repository root (`../..
 | `tools/dark_svgs.py` | Makes dark-mode copies of the pulse generator, routing and plot SVGs (fonts embedded) |
 | `tools/tdr-build.js` | Hand-edited variant of `tdr-principle.js`: the static "How to Build a TDR" diagram (FPGA, differential signals and mesh) |
 | `tools/render_tdr_build.js` | Renders `tools/tdr-build.js` to `img/tdr-build.png` |
+| `tools/scans.html`, `tools/bake_scans.js` | Source and renderer of the dark-mode scans in `img/dark/` |
 | `tools/render_svg.js` | Playwright helper used by `flatten_scans.py` to rasterise SVGs at high resolution |
 | `vendor/` | reveal.js (MIT) and Inter / Space Grotesk fonts (OFL) |
 
@@ -63,10 +65,10 @@ python3 generated/slides/tools/flatten_scans.py
 python3 generated/slides/tools/dark_svgs.py
 ```
 
-Scans are shown in dark mode by the `scan-dark` / `scan-dark-paper` SVG filters at the top of `index.html`
-(CSS class `scan`, plus `paper` for photographed pages); the image files themselves stay unchanged. Yellow
-marker highlights are detected by colour and kept as light highlights with dark text, and a thin outline marks
-the edge of each scan.
+Scans are shown in dark mode as pre-rendered images in `img/dark/` (live SVG filters were too heavy for Safari on
+iOS). Their source is `tools/scans.html`: the original scans with the `scan-dark` / `scan-dark-paper` SVG filters
+(yellow marker highlights are kept as light highlights with dark text) and a thin outline. After changing a scan or
+its size on the slide, update `tools/scans.html` and run `node generated/slides/tools/bake_scans.js`.
 
 Both scripts read the originals from the repository root and write to `generated/slides/img/`. `flatten_scans.py` needs
 Pillow, numpy and Node with Playwright.

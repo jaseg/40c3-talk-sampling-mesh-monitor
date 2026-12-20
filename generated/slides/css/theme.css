@@ -157,10 +157,7 @@
 
 /* Images: no frame, no shadow. Images with an explicit size keep it. */
 .reveal img.fixed, .reveal .scan { max-width: none; max-height: none; }
-.reveal .scan { display: block; background: #fff; filter: url(#scan-dark); }
-.reveal .scan.paper { filter: url(#scan-dark-paper); }
-/* the outline is drawn through the scan filter too: this light grey comes out as a muted lavender */
-.reveal .scan { outline: 2px solid #9a90a8; outline-offset: 0; }
+.reveal .scan { display: block; }  /* pre-rendered dark-mode scans, see tools/scans.html */
 
 /* Plots with captions */
 .plots { display: grid; gap: 56px; justify-content: center; align-items: end; margin-top: 24px; }
@@ -298,3 +295,15 @@ html.print-pdf .reveal .slides .credit, html.reveal-print .reveal .slides .credi
 /* Print / PDF export: credits stay at the bottom of each page */
 @media print { .anim .anim-controls { display: none; } }
 .deck-footer i, .reveal .credit i { font-style: italic; }
+
+/* Loading screen shown while js/deck.js preloads the images */
+.preload { position: fixed; inset: 0; z-index: 100; background: var(--bg, #15111d); display: flex;
+  align-items: center; justify-content: center; transition: opacity 0.35s; }
+.preload.done { opacity: 0; pointer-events: none; }
+.preload-box { width: min(60vw, 520px); text-align: center; font-family: Inter, sans-serif; color: #c9c0d8; }
+.preload-box p { margin: 0 0 14px; font-size: 18px; }
+.preload-box .preload-count { margin: 12px 0 0; font-size: 14px; color: #8e84a3; }
+.preload-bar { height: 6px; background: #3a3150; border-radius: 3px; overflow: hidden; }
+.preload-bar span { display: block; height: 100%; width: 0;
+  background: linear-gradient(90deg, #f5a9c8, #f9c3a0, #f8e3a1, #a8e6cf, #9fd3f5, #c3b1f5); transition: width 0.2s; }
+@media print { .preload { display: none; } }

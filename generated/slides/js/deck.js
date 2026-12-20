@@ -56,6 +56,39 @@
     for (const it of instances) if (it.slide === Reveal.getCurrentSlide()) it.anim.resize();
   });
 
+  // Preload: fetch and decode every image of the deck behind a loading screen, so that
+  // later slides don't pop in over a slow connection. Gives up waiting after 60 s.
+  const preloaded = [];
+  (function preload() {
+    const urls = new Set();
+    document.querySelectorAll(".reveal img[src]").forEach(el => urls.add(el.src));
+    document.querySelectorAll(".reveal image").forEach(el => {
+      const u = el.getAttribute("href") || el.getAttribute("xlink:href");
+      if (u) urls.add(new URL(u, document.baseURI).href);
+    });
+    if (!urls.size) return;
+    const overlay = document.createElement("div");
+    overlay.className = "preload";
+    overlay.innerHTML = '<div class="preload-box"><p>Loading slides</p><div class="preload-bar"><span></span></div>' +
+      '<p class="preload-count"></p></div>';
+    document.body.appendChild(overlay);
+    const bar = overlay.querySelector(".preload-bar span"), count = overlay.querySelector(".preload-count");
+    let done = 0;
+    const tick = () => {
+      bar.style.width = (100 * done / urls.size) + "%";
+      count.textContent = done + " / " + urls.size;
+    };
+    tick();
+    const finish = () => { overlay.classList.add("done"); setTimeout(() => overlay.remove(), 400); };
+    const timer = setTimeout(finish, 60000);
+    Promise.all([...urls].map(u => {
+      const im = new Image();
+      preloaded.push(im);
+      im.src = u;
+      return im.decode().catch(() => {}).then(() => { done++; tick(); });
+    })).then(() => { clearTimeout(timer); finish(); });
+  })();
+
   Reveal.initialize({
     width: 1920,
     height: 1080,
@@ -68,7 +101,7 @@
     progress: true,
     slideNumber: false,
     transition: "none",
-        backgroundTransition: "none",
+    backgroundTransition: "none",
     pdfSeparateFragments: false,
     plugins: window.RevealNotes ? [RevealNotes] : [],
   });
