@@ -2,9 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mesh background</title>
 <style>
-  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  html, body { margin: 0; height: 100%; background: #000; } /* (no overflow lock: pinch-zoom and drag stay native) */
   /* a fixed 16:9 slide, letterboxed into the window; everything inside scales with it */
   .stage { position: absolute; inset: 0; margin: auto; width: min(100vw, 177.78vh); height: min(56.25vw, 100vh);
            overflow: hidden; background: #15111d; container-type: size; }
