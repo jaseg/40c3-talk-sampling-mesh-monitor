@@ -1,0 +1,32 @@
+# Animated YPG mesh slide background
+
+This continues design 6 (the "Questions?" slide) from `../README.md`, reworked from Jan's feedback:
+
+* It uses real yanartas-pillowbox isotropic meshes (the `sfc` space-filling-curve algorithm from
+  `yasec-de/yanartas-pillowbox-generator`). They are precomputed into `meshes/*.js`.
+* It has a single layer, with trace:space 1:3 (the stroke width is pitch / 4).
+* There is no warp and there are no keep-outs. Content sits on top and relies on contrast.
+* A few muted sage/teal pulses chase along the traces, each leaving a fading trail. Each pulse
+  lives 9 to 16 s, fades out, and respawns somewhere else.
+
+Open `index.html` in a browser. Query parameters:
+
+* `?mesh=p14n2` (default), `p14n4`, `p10n2` or `p10n4`. The name gives the pitch in slide px
+  (10 or 14 px at 1920x1080) and the number of traces per ribbon (2 or 4).
+* `&pulses=4` sets the number of simultaneous pulses.
+* `&demo=0` hides the demo text.
+
+To use it in the deck, include one `meshes/<name>.js` file and `mesh-background.js`, put a
+full-slide `<canvas>` behind the content, and call `meshBackground(canvas, MESHES.p14n2, {...})`.
+The options (colours, alpha, speed, trail length, lifetime) are listed at the top of
+`mesh-background.js`. The canvas covers its box like CSS `background-size: cover`. With
+`prefers-reduced-motion` set, it renders a still frame.
+
+To regenerate the meshes (seeds are fixed, so the output is reproducible), run this from a
+pillowbox-generator checkout after `uv sync`:
+
+    uv run python /path/to/precompute.py /path/to/meshes
+
+All four meshes take about 25 s together.
+
+`preview_p14n2.mp4` is a 10 s capture.

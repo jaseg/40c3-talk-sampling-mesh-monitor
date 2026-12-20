@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mesh background</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #15111d; overflow: hidden; }
+  #bg { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+  .slide { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: center;
+           padding-left: 6.25vw; font-family: 'Space Grotesk', 'Inter Display', sans-serif; color: #f1ecf8; }
+  h1 { font-size: 6.25vw; margin: 0; font-weight: 700; }
+  p { font-size: 2.1vw; margin: 0.6em 0 0; color: #a59cb5; }
+</style>
+<!-- precomputed meshes: pick one with ?mesh=p10n2|p10n4|p14n2|p14n4 -->
+<script src="meshes/p10n2.js"></script>
+<script src="meshes/p10n4.js"></script>
+<script src="meshes/p14n2.js"></script>
+<script src="meshes/p14n4.js"></script>
+<script src="mesh-background.js"></script>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div class="slide" id="demo">
+  <h1>Questions?</h1>
+  <p>ashen@jaseg.de</p>
+</div>
+<script>
+  const q = new URLSearchParams(location.search);
+  if (q.get('demo') === '0') document.getElementById('demo').remove();
+  const mesh = MESHES[q.get('mesh') || 'p14n2'];
+  window.bg = meshBackground(document.getElementById('bg'), mesh, {
+    pulses: +(q.get('pulses') || 4),
+  });
+</script>
+</body>
+</html>
