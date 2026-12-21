@@ -9,7 +9,12 @@ const INK = "#f1ecf8";
 const jobs = [
   { src: "img/logos/bmftr.svg", out: "img/logos/bmftr-dark.svg", fix: (s) => s
       .replace(/<path[^>]*fill="rgb\(100%, 100%, 100%\)"[^>]*\/>/, "")   // white background
-      .replace(/rgb\(13\.729858%, 12\.159729%, 12\.548828%\)/g, INK) },  // near-black artwork
+      .replace(/rgb\(13\.729858%, 12\.159729%, 12\.548828%\)/g, INK)    // near-black artwork
+      // flag stripe: the real flag colours' lightness (black L* 0, red #DD0000 L* 46,
+      // gold #FFCE00 L* 85), inverted onto the dark-mode scale from ink (L* 94) to the
+      // slide background (L* 6.5), like the black artwork: red -> L* 54, gold -> L* 20
+      .replace(/rgb\(56\.864929%, 56\.079102%, 56\.274414%\)/g, "#808080")
+      .replace(/rgb\(78\.431702%, 78\.039551%, 78\.137207%\)/g, "#303030") },
   { src: "../../tuda_logo_RGB.svg", out: "img/logos/tuda-dark.svg", fix: (s) => s
       .replace(/<polygon class="cls-2"[^>]*\/>/, "")                     // white background
       .replace(".cls-1{fill:#000;}", `.cls-1{fill:${INK};}`) },
