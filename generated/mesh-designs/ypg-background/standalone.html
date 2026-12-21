@@ -98,11 +98,11 @@
       const [k, i0] = locate(Math.floor(p.pos));
       const n = nets[k], len = lens[k];
       // symmetrical: the trail fades out on both sides of the pulse, trail / 2 each way
-      const pts = Math.round(o.trail / 2 / step), chunks = 16, per = Math.ceil(pts / chunks);
+      const pts = Math.round(o.trail / 2 / step), chunks = 26, per = Math.max(1, Math.round(pts / chunks));
       const [r, g, bl] = o.pulseColor;
       ctx.lineWidth = tw;
       for (let c = 0; c < chunks; c++) {
-        const a = o.pulseAlpha * env * Math.pow(1 - c / chunks, 1.6);
+        const x = (c + 0.5) / chunks, a = o.pulseAlpha * env * Math.exp(-4 * x * x) * (1 - x);
         ctx.strokeStyle = `rgba(${r},${g},${bl},${a.toFixed(3)})`;
         ctx.beginPath();
         for (const d of [-1, 1]) {
@@ -114,8 +114,6 @@
         }
         ctx.stroke();
       }
-      ctx.fillStyle = `rgba(${r},${g},${bl},${(0.4 * o.pulseAlpha * env).toFixed(3)})`;
-      ctx.beginPath(); ctx.arc(n[2 * i0], n[2 * i0 + 1], tw * 1.6, 0, 2 * Math.PI); ctx.fill();
     }
 
     function frame(t) {
