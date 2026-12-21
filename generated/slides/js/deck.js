@@ -244,7 +244,7 @@
     };
     document.querySelector(".reveal .slides").addEventListener("click", (e) => {
       const t = e.target.closest("img");
-      if (t && !t.closest(".anim")) { e.preventDefault(); open(t.currentSrc || t.src, t.alt); }
+      if (t && !t.closest(".anim, .logos")) { e.preventDefault(); open(t.currentSrc || t.src, t.alt); }
     });
     box.querySelector(".viewer-close").addEventListener("click", close);
     box.addEventListener("keydown", (e) => e.stopPropagation());
