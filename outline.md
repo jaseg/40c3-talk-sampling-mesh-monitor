@@ -1,63 +1,88 @@
 # Monitoring Security Meshes with Time Domain Reflectometry
 
+Dr.-Ing. Jan Sebastian Götte, 40C3, 2026-12-28
+
+![](BMFTR_en_grau_gef_durch.eps)
+![](PTF_Banner_Dunkel_EN.svg)
+![](Logo NLnet Foundation.svg)
+![](NGI0CommonsFund_tag_white_mono.svg)
+![](tuda_logo_RGB.svg)
+![](ashen-logo-dark.svg)
+
+<!--
+Markdown format notes:
+
+* bullet points are slide content
+
+> "Quoted" text like this are my presenter's notes
+
+![](image.jpg) are images that will be on the slide
+
+Alt text is used for image captions
+
+> [!NOTE]
+> boxes are used to record image attribution
+
+HTML comments like this one are omitted from output
+-->
+
 ## Intro
 
 ### 30 Minutes
 
 ![](boak-crop.svg)
 
-### 30 Minutes
+>  30 minutes is what David G. Boak from the US NSA said in 1981 the best secure enclosures could withstand a covert
+>  attacker.
+>  If the NSA can't do better, let's not kid ourselves - we won't either.
+>  If we can't prevent access to a computer, we can at least penalize it.
+>  The priority isn't intrusion prevention anymore, it's intrusion detection.
 
-* 30 minutes is what David G. Boak from the US NSA said in 1981 the best secure enclosures could withstand a covert
-  attacker.
-* If the NSA can't do better, let's not kid ourselves - we won't either.
-* If we can't prevent access to a computer, we can at least penalize it.
-* The priority isn't intrusion prevention anymore, it's intrusion detection.
+> [!NOTE]
+> Source: David G. Boak, A History of U.S. Communications Security (The David G. Boak Lecture), Volume II, US NSA, 1981
 
-![](boak-title.svg)
+<!-- ![](boak-title.svg) -->
 
 ### Physical Attacks
 
-* Physical attacks can try to probe electrical signals, probe EM fields, inject glitches using electrical probes or
-  lasers 
-* Physical attacks are hard to defend against
-* New attacks being shown all the time
+* Probe electrical signals or EM fields, inject glitches with probes or lasers 
+* Hard to defend against
+* New attacks all the time
 
 ![](teefail-interposer.jpg)
 ![](teefail-setup.jpg)
+
 > [!NOTE]
 > Image credit: tee.fail: Jalen Chuang, Alex Seto, Nicolas Berrios, Stephan van Schaik, Christina Garman and Daniel Genkin
 
-### Physical Access
+### Tamper Response
 
-* Attacker needs electrical contact (electrical), physical proximity (EM), or a line of sight (optical)
-* Probes can be thin needles that fit through small holes
-* Size limited by probe rigidity and hole aspect ratio
-* You can drill a 50 µm hole, just not very deep. Usually, max dia/depth 1:10
-
-### Intrusion detection and tamper response
-
-* To discourage physical attacks, we're looking for electronic tamper sensors.
-* Tamper sensor triggers tamper response
-    * alarm bell
-    * calling the police
-    * secrets erased
-    * dye spread over paper contents
-    * energetic materials
-> ![from: Ashton Carter et al., eds. Managing Nuclear Operations. Washington, D.C: Brookings Institution, 1987. 751 pp.
-ISBN: 978-0-8157-1313-5.](pal-membrane.svg)
-
-### Tamper sensor designs
-* Tamper sensors, it turns out, are almost as old as electronics itself.
+* Electronic *tamper sensor* triggers automatic *tamper response*
+    * Alarm bell
+    * Calling the police
+    * Erase secrets
+    * Spread dye over paper contents
+    * Energetic materials
+> ![](pal-membrane.svg)
 > [!NOTE]
-> US Patent US112705, Inventor: William B. Guernsey
+> Image source: Ashton Carter et al., eds. Managing Nuclear Operations. Washington, D.C: Brookings Institution, 1987.
+> 751 pp. ISBN: 978-0-8157-1313-5.
+
+### Tamper Sensors
+
+* Security meshes are almost as old as electronics
+* First patent in 1866
+* Slew of patents in the 1870s
+* Side note: Let's call these "Tamper Sensing Mesh" instead of "Security Mesh"
+
 ![](US112705-drawings-page-1.png)
-* There are many patents, going back to the 19th century, for bank vaults with wires in their walls that break when
-  someone uses a pickaxe on them
 
-### Tamper sensor history
+> [!NOTE]
+> Image: US Patent US112705, Inventor: William B. Guernsey
 
-An 1866 patent already introduces the meandering trace layout used in today's security meshes
+### Security Mesh Layouts
+
+Covering a surface with a meandering conductor shows up in *1866*, and is still done today!
 ![](1866_patent_1.svg)
 
 > [!NOTE]
@@ -65,39 +90,35 @@ An 1866 patent already introduces the meandering trace layout used in today's se
 > Specifications relating to Safes, Strong Rooms, Tills", British Patent Office, 1873, on archive.org via Google books:
 > https://archive.org/details/patentsforinven21offigoog
 
-### Intrusion attempts
+### Intrusion Attempts
 
-* Since the 19th century, this tech has changed, but some fundamental ideas have stayed the same since the invention of
-  electricity
-* Here's an example from a year ago where someone might have needed one of Guernsey's wires.
+* The tech changed, but the basic ideas didn't
+* Sparkasse Gelsenkirchen might have wanted some of Guernsey's wires in late 2025
 
 ![](Tresorraum03.jpg)
 ![](screenshot-gelsenkirchen-dw.png)
 
 > [!NOTE]
 > Image credit: Polizeipräsidium Gelsenkirchen (permission granted on 2026-12-18)
-> Image credit: Deutsche Welle, dw.com, 2026-01-13
+> Image credit: Deutsche Welle, dw.com, 2026-01-13: https://www.dw.com/en/germany-gelsenkirchen-bank-thieves-used-manipulated-door/a-75489784
 
 ### Recent History
 
 * Mesh manufacturing evolved
-* Knit, woven, or hand-laid wire meshes became printed circuits
-* Sensing evolved with the proliferation of digital electronics
+* Knit, woven, or hand-laid wires became printed circuits
+* Sensing evolved with digital electronics
+* Price: *430 k€* (mid-60s) to *1500 €* (early 80s), inflation adjusted
 
 ![](US3772674-drawings-page-3.png)
 
 > [!NOTE]
-> Image credit: US Patent US3772674A, Inventor: Albert M. Jackson, Lockheed Martin Corp.
-
-* Callback to Boak: Boak stated the NSA knew of mesh foils since mid-60s
-* Price came down from 430 k€ (mid-60s) to 1500 € (early 80s, both inflation adjusted)
+> Image credit: US Patent US3772674A, Inventor: Albert M. Jackson, Martin Marietta Corp.
 
 ### Recent History
 
-* HSMs are often said to use meshes, but they only really do at FIPS-140-\[23] Level 4!
-* Today, payment terminals are the single most widespread application
-* Some security ICs have meshes, but no continuous power supply and so no active tamper response at the time of an
-  attack
+* HSMs only really use meshes at FIPS 140-2/3 Level 4!
+* Most widespread use today: Card payment terminals
+* Security IC meshes: No continuous power, no immediate response
 
 ![](photo-mesh-utimaco.jpg)
 
@@ -106,8 +127,9 @@ An 1866 patent already introduces the meandering trace layout used in today's se
 
 ### Sensing Approaches
 
-* In the 1800s, we started with galvanometers and Wheatstone bridges
-* Galvanometers have become comparators, but overall we're still just sensing continuity and maybe resistance
+* 1800s: galvanometers and Wheatstone bridges
+* Today: comparators and pattern generators
+* Still limited to continuity and resistance
 
 ![](US3610808-drawings-page-4.png)
 ![](utimaco-guts.jpg)
@@ -118,38 +140,40 @@ An 1866 patent already introduces the meandering trace layout used in today's se
 
 ### Temperature Coefficient
 
-* Sensing resistance only provides a *blurry* view of mesh state
-* Temperature stability is the limiting factor
-    * Resistance increases by 3990 ppm / K when heating the whole mesh
-    * 10 ppm / K when heating a 5 x 5 mm area
+* Resistance gives a *blurry* view of the mesh
+* Limiting factor: Temperature stability
+    * Copper tempco: 4000 ppm / K
+    * 16 bit resolution: 15 ppm
+    * 1 bit ~= 4 mK
+    * 1 bit ~= 1 K over 3 x 3 mm inside 50 x 50 mm mesh
 
 ### The Limits of Resistance Monitoring
 
-* A mesh of 100 x 100 mm ^ 2 using 150 µm traces has ~32 m of trace, at 1oz Cu that's ~110 Ω.
-* Drilling a 300 µm hole here causes only a 0.65 mΩ change (6 ppm!)
-    * That's the same as a 1.5 mK temperature change
-    * Impossible to detect
-* Even using two layers, a 200 µm hole only adds ~1.1 mΩ (10 ppm, 2.5 mK)
+* Small holes are hard to detect
+* Limit for making small holes: usually diameter:depth > 1:10
+* 100 x 100 mm ^ 2 mesh, 150 µm traces: ~32 m of trace, ~110 Ω.
+* 300 µm hole: +0.65 mΩ (6 ppm ~= 1.5 mK)
+* Two layers, 200 µm hole: +1.1 mΩ (10 ppm, 2.5 mK)
 
 ![](single300_top.png)
 ![](double200_section.png)
 
 ### Time-Domain Sensing
 
-* The solution to limited resistance resolution is to use time-domain sensing
-* Idea: Send RF signal into the mesh, get information about its impedance across time
-* Can resolve defects spatially
-* Also helps with temperature drift
+* Solution: *time-domain sensing*
+* Send an RF signal in, see reflections over time
+* Resolves defects spatially
+* Helps with temperature drift
 * But how?
 
 ## Time-Domain Reflectometry
 
 ### Time-Domain Reflectometry
 
-* Time-Domain Reflectometry (TDR) measures impedance along a trace's length
-* Very fast pulse sent into trace, echoes coming out *the same end* recorded over time
-* Partial reflections at impedance discontinuities
-* Arrival time of the reflection at the start indicates distance along trace
+* TDR measures impedance along a trace
+* Send a fast pulse in, record echoes from *the same end*
+* Discontinuities cause partial reflections
+* Arrival time ~= distance along trace
 
 ### Time-Domain Reflectometry
 
@@ -157,49 +181,47 @@ An 1866 patent already introduces the meandering trace layout used in today's se
 > [!NOTE]
 > Illustration of TDR. Branch: claude/tdr-animation
 
-### Side note: Equivalent-Time Sampling
+### Side Note: Equivalent-Time Sampling
 
-* Key observation: TDR signals are *fast* (nanoseconds per meter)
-* Directly digitizing needs a stupid fast ADC and chonky FPGA. Veeeery expensive!
-* Thus, we use Equivalent-Time Sampling
-* Only take *one* measurement for every stimulus
-* Change when you take that one measurement
+* TDR signals are *fast*: nanoseconds per meter
+* Directly digitizing: stupid fast ADC, chonky FPGA. Veeery expensive!
+* Equivalent-Time Sampling: simple circuit, really cheap
+* *One* snapshot measurement per pulse
+* Move around measurement within pulse
 
 ### Equivalent-Time Sampling
 
 > [!NOTE]
 > Illustration of ETS. Branch:  claude/equivalent-time-sampling
 
-### How to Build a TDR
+### TDR Components
 
-* Recap: To build a TDR, we need:
-    * Fast edge gen
-    * Coupler
-    * Sampler
-    * Adjustable phase timing generator
-* Let's explore these components!
+* We need:
+    * Fast edges
+    * A coupler
+    * A sampler
+    * Adjustable timing
+* Let's build each one!
 
 ![](tdr-principle-lofi.svg)
 > [!NOTE]
 > Illustration of TDR. Branch: claude/tdr-animation
 
-### Making fast edges
+### Making Fast Edges
 
 * We don't need pulses, an edge is enough
-* In a mesh, 1 ns corresponds to ~7.5 cm of trace
-    * Thus, we want edges sub-1 ns
-* Modern digital circuits are *fast*
-* Simple low-voltage CMOS outputs are often sub-1 ns risetime
-* We tested a few options, and a straight FPGA IO pin was in the 200-300 ps range, so 2-3 cm spatial resolution
+* We want edges below 1 ns (~= 7.5 cm)
+* Modern CMOS outputs are *fast*: often sub-1 ns
+* Use differential signals
+* Plain FPGA IO pin: 200-300 ps ~= 2-3 cm resolution
 
 ### Generating Timing
 
-* A TDR sends *stimulus*, then samples with *strobe*
-* Strobe needs picosecond-scale adjustable delay
-* Surprisingly easy to build: Delay of logic gates is proportional to supply voltage
-    * We tried this, it works
-* Easier way: Ready-made peripheral
-    * STM32 F3/G4 HRTIM (not: H5/H7 HRTIM!)
+* Send *stimulus* pulse, sample with *strobe*
+* Strobe needs picosecond-adjustable delay
+* Surprisingly easy to build: CMOS gate delay scales with VCC
+* Even easier: Ready-made peripherals
+    * STM32 F3/G4 HRTIM
     * Xilinx US+ ODELAY
     * Gowin GW1NZ ODELAY (?!!)
 
@@ -207,11 +229,10 @@ An 1866 patent already introduces the meandering trace layout used in today's se
 
 ### Coupling Signals
 
-* We need to couple the stimulus into the mesh
-* We need to couple echoes from the mesh into the sampler
-* Conventional: Circulator or directional coupler
+* Stimulus into the mesh, echoes into the sampler
+* Usually: Circulator or directional coupler
+* Simpler: Splitter with three resistors
 * We don't care if the sampler sees the stimulus
-* Three resistors do the job. Lossy, but who cares, just make the stimulus LOUDER
 
 ![](Wolfgang_der_Bastler-wm_commons_Koaxrichtkoppler.jpg)
 > [!NOTE]
@@ -219,100 +240,87 @@ An 1866 patent already introduces the meandering trace layout used in today's se
 
 ### Signal Routing
 
-* TDR signals are high-speed analog RF signals
-* But so are high-speed "digital" signals such as USB, HDMI, DisplayPort etc.
-* We can route TDR signals using parts meant for high-speed digital signals!
+* TDR signals are analog RF signals
+* So are USB, HDMI, DisplayPort...
+* Route TDR with high-speed digital parts!
 * Measure mesh from both ends
-* Measure several meshes using a single TDR
+* One TDR for several meshes
 
 ![](tdr_routing_dark.svg)
 
-### Fast Sampling: Making Pulses from Edges
+### Fast Sampling
 
-* Stimulus needs an edge, but sampling needs a pulse
-* Even slow logic makes fast edges these days, but not short pulses
-* Solution: Clip Line
+* RF Schottky diodes for cheap, fast sampling gate
+* BAT15-04W: > 10 GHz for 0.35 €
+* Logic makes fast edges, diode samplers need short pulses
+* Solution: a *clip line*
 
-![Tektronix Circuit Concepts: Sampling Oscilloscope Circuits, part no. 062-1172-00, p. 77, Fig. 3-4, "3S1 Gate Generators"](tek-clip-line.svg)
+![](tek-clip-line.svg)
 
-### Fast Sampling Gates
+> [!NOTE]
+> Image source: Tektronix Circuit Concepts: Sampling Oscilloscope Circuits, part no. 062-1172-00, p. 77, Fig. 3-4, "3S1
+> Gate Generators"
 
-* With a fast pulse, all you need to sample is a fast diode
-* RF Schottkies are cheap and plenty fast
-* BAT15-04W for instance goes past 10 GHz for 0.35 €
+### Putting It All Together
 
-### Putting it all together
-
-* Here's the version alpha proof of concept
-* Left: Test specimen with four different pitch meshes
+* Proof of concept
+* Left: Specimen, four mesh pitches
 * Right: Measurement board
     * STM32G474 for timing
-    * Multiple pulse amplifier options (HDMI redrivers, 74LVC)
-    * Discrete 74LVC Delay Gen
-    * Adjustable termination and mesh start/end flipping through USB 3 switch ICs
+    * Pulse amps: HDMI redrivers, 74LVC, etc.
+    * Discrete 74LVC delay generator
+    * USB 3 switches for termination and reversing
 
 ![](pic_board_setup_2_small.jpg)
 
 ### Experiment Results
 
-* Here's what a trace looks like.
-* Left: short/open/matched termination (reflection -1/+1/±0)
-* Right: Detail when a few mm of mesh are bridged with a short wire
-
-![](full_plot_term.svg)
-![](fig_drill_mod_shape_new.svg)
+![Short / open / matched termination (-1/+1/±0)](full_plot_term.svg)
+![A few mm of mesh bridged by a wire](fig_drill_mod_shape_new.svg)
 
 ### Automatic Detection
 
 * How do we detect attacks?
-* Take traces from both ends, with different terminations
-* Compare traces to each other (details in paper)
-    * 1 top left: intact vs. intact
-    * 4 bottom right: attack vs. attack (doesn't mean much)
-    * 2/3 top right/bottom left: intact vs. attack
+* Traces from both ends, several terminations
+* Cross-compare traces (details in paper)
+    * 1 (top left): intact vs. intact
+    * 4 (bottom right): attack vs. attack
+    * 2/3 (top right/bottom left): intact vs. attack
 
 ![](plot-corr-example.png)
 
 > [!NOTE]
-> Paper URL: https://tches.iacr.org/index.php/TCHES/article/view/12692
+> Paper: https://tches.iacr.org/index.php/TCHES/article/view/12692
 
 ### Results: Broken or Shorted Traces
 
 * Simple attacks: Broken and shorted traces
-* Left: broken
-* Right: shorted
 
-![](plot-corr-interrupt.png)
-![](plot-corr-short.png)
+![Broken trace](plot-corr-interrupt.png)
+![Shorted traces](plot-corr-short.png)
 
 ### Results: Detecting the Tools
 
-* Advanced attacks
-    * Soldering iron touching
-    * Oscilloscope probe touching (100 MHz x10)
-    * 30 mm wire soldered down
+![Soldering iron touching](plot-corr-iron.png)
+![Scope probe touching](plot-corr-probe.png)
+![30 mm wire soldered on](plot-corr-wire.png)
 
-![](plot-corr-iron.png)
-![](plot-corr-probe.png)
-![](plot-corr-wire.png)
+### Results: Making Room
 
-### Results: Minimal Patches
-
-* Remember the 300 µm hole?
-    * One way to make space for holes is to move a trace out of the way
+* Let's say you make room for a hole
 * Minimal patch
     * Before: intact
-    * After: 0.5 mm break with 3 mm wire patch
-    * ...and that assumes you can even get there in the first place!
+    * After: 0.5 mm cut, 3 mm wire patch
+* ...if you can even get there!
 
 ![](plot-corr-patch.png)
 ![](pic_manip_microsoldering_new_small.jpg)
 
 ### Results: Distinguishing Copies
 
-* Oops, we've made a PUF
+* Oops, we've made a *PUF*
 * We can distinguish identical copies
-* FR-4 PCB substrate glass fiber weave alignment
+* (Likely) Cause: FR-4 fiber weave alignment
 
 ![](plot-corr-puf.png)
 
@@ -320,89 +328,107 @@ An 1866 patent already introduces the meandering trace layout used in today's se
 
 ### The ashen Project
 
-* In the ashen project, I have built firmware and Linux support for mesh monitoring and fast RAM deletion
-* Part of that is the Yanartas HSM hardware platform
-* Funded by Prototype Fund (software) and nlnet (hardware)
-* You can use ashen firmware and kernel drivers, and Yanartas hardware as a base for your own designs
+* *ashen* software and *Yanartas* HSM hardware
+* ashen: firmware and Linux support for mesh monitoring and fast RAM wiping
+* Funded by Prototype Fund (ashen) and nlnet (Yanartas)
+* Use them as a base for your own designs
 
-### Make Your Own!
+<!-- FIXME nlnet and ptf logos -->
 
-* What you'll need:
-    * A mesh
-    * A monitoring circuit
-    * A continuous power supply
-    * A chonky microcontroller
+### Designing Meshes
 
-### Designing meshes
-
-* You can design your own mesh.
-* First, decide manufacturing process and material
-* Then 3D shape and size needed
-* Then structure size and electrical layout
-* Then mesh trace layout approach
-* Don't forget to account for cabling to the outside world!
+You can design your own mesh. Decide:
+* Process and material
+* 3D shape and size
+* Structure size and electrical layout
+* Trace layout approach
+* Don't forget cabling to the outside!
 
 ![](photo-mesh-1.jpg)
 ![](photo-mesh-2.jpg)
 ![](photo-mesh-3.jpg)
 ![](photo-mesh-4.jpg)
 
-### Dealing with Corners and Edges
+### Dealing with Corners
 
-* Even with perfect alignment, manufacturing tolerances mean you can't put the mesh right up to the board edge
-* Then, how do you build a mesh to cover a 3D shape?
-* Two ways: Avoid corners (i.e. bend), or overlap meshes at corners
-* Easy with FPC, harder with PCB
-* shout-out inertial HSM approach for rigid PCBs
+* Tolerances keep meshes from reaching the board edge
+* How do you cover a 3D shape?
+    * Bend around corners
+    * Overlap meshes
+    * Easy with FPC, harder with PCB
+* Shout-out: Inertial HSM for rigid PCBs
+    <!-- FIXME add small QR here linking to IHSM URL -->
 
 ![](mesh-wrap-annotated.svg)
 
+> [!NOTE]
+> Inertial HSM: https://tches.iacr.org/index.php/TCHES/article/view/9290
+
 ### Yanartas Pillowbox Generator
 
-* yanartas-pillowbox is a design for an edge-protected mesh enclosure made from a single FPC
-* There's an option to use two identical, smaller FPCs instead of one large one to save cost
-* There's a (slopcoded, beware!) design tool
-* Or you can draw your own, it's not that difficult. Just make paper mockups!
+* *yanartas-pillowbox* edge-protected enclosure from a single FPC
+* Or two smaller identical FPCs, to save cost
+* Design tool included (slopcoded, beware!)
+* Or draw your own. Just make paper mockups!
 
 ![](pillowbox.jpg)
 
+<!-- FIXME add small QR here linking to yanartas, URL in note -->
+
+> [!NOTE]
+> Yanartas homepage: https://ashen.yasec.de/yanartas/
+
 ### Isotropic Meshes with YPG
 
-* Observation: conventional orthogonal layouts don't reach edges very well
-* Solution: Use simulated annealing to make mesh cells conform to outlines better
-* Based on https://inria.hal.science/hal-03185200/file/ClosedSpaceFillingCurve.pdf
-* Integrated into yanartas-pillowbox tool
-* Keeps mesh from crossing fold lines
+* Orthogonal layouts don't reach edges well
+* Simulated annealing fits cells to outlines
+* Keeps traces off fold lines
+* Based on Bedel, Coudert-Osmont, Martínez, Nishat, Whitesides, et al.
+* Built into yanartas-pillowbox
 
 ![](pillowbox-mesh.jpg)
 
+> [!NOTE]
+> Paper reference: Adrien Bedel, Yoann Coudert-Osmont, Jonàs Martínez, Rahnuma Islam Nishat, Sue Whitesides, and Sylvain
+> Lefebvre. Closed space-filling curves with controlled orientation for 3D printing. Computer Graphics Forum, In press.
+> DOI: 10.1111/cgf.14488. URL: https://inria.hal.science/hal-03185200/file/ClosedSpaceFillingCurve.pdf
+
 ### Yanartas Warp Monitoring
 
-* Yanartas Warp is a PoC monitoring circuit
+* *Yanartas Warp*: proof-of-concept monitor
 * Sampling TDR approach
-* Many more outputs using deep switching matrix
-* Higher sample rate using cheap FPGA and two parallel samplers
+* Many more outputs via deep switch matrix
+* Fast: cheap FPGA and two parallel samplers
 * Open source, available today
+* Next up: *Yanartas Weft* environmental tamper sensor
+* Crowdfunding spring 2027
 
 ![](board_warp.jpg)
 
+<!-- FIXME place QR code to warp homepage here (URL in note)
+
+> [!NOTE]
+> Yanartas warp: https://git.yasec.de/yasec/yanartas-warp
+
+<!-- FIXME nlnet funded by logo here -->
+
 ### Conclusion
 
-* In the 1870s, you could get a bank vault with mesh walls (200 000 €) 
-* In the 1980s, the NSA had a 1500 € mesh membrane
-* Since 2000, large corporations can buy ready-built rackmount HSMs for > 20 000 €
-* Now, you can build your own mesh for 150 € including monitoring
-
-### Outlook
-
-* Have a look at ashen for secure monitoring firmware
-* Yanartas Hardware WIP:
-    * Weft environmental sensor
-    * rpi CM5 pillowbox enclosure
-* Crowdfunding of combined design spring 2027
-* Have an application? Want to build your own hardware? Other ideas? Let's collaborate!
+* 1870s: 200 000 € for a bank vault with mesh walls
+* 1980s: 1500 € estimated for a membrane
+* 2000s: 20 000 € for ready-made rackmount HSMs
+* Now: 150 € to build your own security mesh
 
 ### Questions?
 
+* Crowdfunding spring 2027
+* Ideas, applications, hardware? *Let's collaborate!*
 * ashen@jaseg.de
+
+![](BMFTR_en_grau_gef_durch.eps)
+![](PTF_Banner_Dunkel_EN.svg)
+![](Logo NLnet Foundation.svg)
+![](NGI0CommonsFund_tag_white_mono.svg)
+![](tuda_logo_RGB.svg)
+![](ashen-logo-dark.svg)
 
