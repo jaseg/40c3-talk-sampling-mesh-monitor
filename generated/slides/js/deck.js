@@ -197,6 +197,8 @@
       const still = printing || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
       hit.bg = meshBackground(hit.canvas, MESHES.p14n2, {
         still,
+        // monochrome pulses: the muted grey-teal from before the design's hue gradient
+        gradientStops: ["rgb(112,150,148)", "rgb(112,150,148)"],
         pixelRatio: () => Math.min(2, (window.devicePixelRatio || 1) * (printing ? 1 : Reveal.getScale())),
       });
       meshLive = hit;
