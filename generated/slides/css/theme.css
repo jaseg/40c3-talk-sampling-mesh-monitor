@@ -259,7 +259,7 @@ html.print-pdf .reveal .slides .credit, html.reveal-print .reveal .slides .credi
 .reveal .section-slide .kicker {
   font-family: var(--font-head); font-size: 32px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-dim);
 }
-.reveal .section-slide h1 { font-size: 116px; font-weight: 700; margin-top: 24px; display: inline-block; align-self: flex-start; }
+.reveal .section-slide h1 { font-size: 116px; font-weight: 700; margin-top: 0; display: inline-block; align-self: flex-start; }
 
 .reveal .qa-slide { align-items: center; text-align: center; }
 .reveal .qa-slide h1 { display: inline-block; font-size: 300px; font-weight: 700; line-height: 1; }
