@@ -141,6 +141,28 @@
     footer.querySelector(".prev").addEventListener("click", () => Reveal.prev());
     footer.querySelector(".next").addEventListener("click", () => Reveal.next());
   }
+  // Remember the current slide and reopen there on reload, also where the URL
+  // carries no #/slide hash. Uses whichever storage the browser allows.
+  const SLIDE_KEY = "deck-40c3-tdr-slide";
+  const stores = [() => window.localStorage, () => window.sessionStorage];
+  function saveSlide() {
+    const v = JSON.stringify(Reveal.getIndices());
+    for (const st of stores) { try { st().setItem(SLIDE_KEY, v); } catch (e) { /* blocked */ } }
+    try { window.name = SLIDE_KEY + "=" + v; } catch (e) { /* blocked */ }
+  }
+  function loadSlide() {
+    for (const st of stores) { try { const v = st().getItem(SLIDE_KEY); if (v) return JSON.parse(v); } catch (e) { /* blocked */ } }
+    try { if (window.name.startsWith(SLIDE_KEY + "=")) return JSON.parse(window.name.slice(SLIDE_KEY.length + 1)); } catch (e) { /* bad value */ }
+    return null;
+  }
+  Reveal.on("ready", () => {
+    const saved = !/^#\/./.test(location.hash) && loadSlide();
+    if (saved && saved.h > 0) Reveal.slide(saved.h, saved.v, saved.f);
+    Reveal.on("slidechanged", saveSlide);
+    Reveal.on("fragmentshown", saveSlide);
+    Reveal.on("fragmenthidden", saveSlide);
+  });
+
   Reveal.on("ready", () => { layoutFooter(); updateFooter(); });
   Reveal.on("slidechanged", updateFooter);
   Reveal.on("fragmentshown", updateFooter);
