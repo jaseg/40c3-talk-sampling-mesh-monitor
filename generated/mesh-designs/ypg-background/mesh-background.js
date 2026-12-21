@@ -3,7 +3,7 @@
 // leaving fading trails behind. No keep-outs: content sits on top and relies on
 // contrast.
 //
-//   const bg = meshBackground(canvas, MESHES.p14n2, { pulses: 15 });
+//   const bg = meshBackground(canvas, MESHES.p14n2, { pulses: 75 });
 //   bg.stop();
 (function () {
   const DEFAULTS = {
@@ -12,7 +12,7 @@
     traceWidth: null,          // px at 1920x1080; null: pitch / 4 (trace:space 1:3)
     pulseColor: [112, 150, 148], // muted grey-teal, contrasting with the warm palette
     pulseAlpha: 0.3,
-    pulses: 15,
+    pulses: 75,
     speed: 200,                // px/s along the trace, at 1920x1080
     trail: 520,                // px of fading trail behind each pulse
     jitter: 0.15,              // random offset of each pulse, as a share of their spacing
