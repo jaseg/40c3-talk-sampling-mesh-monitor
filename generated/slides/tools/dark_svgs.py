@@ -20,6 +20,7 @@ BOX = "#1f2329"        # box fill of tdr_routing_dark.svg
 SOFT = "#c9c0d8"       # deck --ink-soft
 GRID = "#3a3150"       # deck --line
 PINK, PEACH, SKY = "#f5a9c8", "#f9c3a0", "#9fd3f5"
+BUTTER, LAVENDER = "#f8e3a1", "#c3b1f5"
 
 
 def font_css():
@@ -55,10 +56,19 @@ def pulse_gen():
         r"stroke:#0000ff": f"stroke:{SKY}",
         r"stroke:#cccccc": "stroke:#5b5070",
         r"stroke:#999999": "stroke:#8e84a3",
-        r"fill:#fff6d5": "fill:#3a3424",     # butter tint
-        r"fill:#ffd5d5": "fill:#3d2630",     # pink tint
-        r"fill:#e3d7f4": "fill:#2e2740",     # lavender tint
     })
+    # Tinted blocks: on the dark background, a pastel outline plus light hatching in the
+    # deck colours instead of a dark tint (sampling gate, pulse amplifier, microcontroller)
+    hatches = {"fff6d5": ("butter", BUTTER), "ffd5d5": ("pink", PINK), "e3d7f4": ("lavender", LAVENDER)}
+    defs = ""
+    for tint, (name, col) in hatches.items():
+        defs += (f'<pattern id="hatch-{name}" patternUnits="userSpaceOnUse" width="2.4" height="2.4" '
+                 f'patternTransform="rotate(45)"><rect width="2.4" height="2.4" fill="{col}" fill-opacity="0.08"/>'
+                 f'<line x1="0" y1="0" x2="0" y2="2.4" stroke="{col}" stroke-width="0.45" stroke-opacity="0.45"/></pattern>')
+        s, n = re.subn(r'(style="[^"]*?)fill:#' + tint + r'([^"]*?)stroke:[^;"]*;stroke-width:[^;"]*',
+                       lambda m: f"{m.group(1)}fill:url(#hatch-{name}){m.group(2)}stroke:{col};stroke-width:0.8", s)
+        assert n == 1, (tint, n)
+    s = re.sub(r"(<defs\b[^>]*>)", lambda m: m.group(1) + defs, s, count=1)
     # Labels have no fill of their own: give the root the light ink, as tdr_routing_dark.svg does
     s = re.sub(r"<svg\b", f'<svg style="fill:{INK}"', s, count=1)
     open(OUT + "pulse_gen_discrete_dark.svg", "w").write(embed_fonts(s))
