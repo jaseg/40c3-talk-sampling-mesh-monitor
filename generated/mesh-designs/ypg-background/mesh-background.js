@@ -14,7 +14,7 @@
     // [x0, y0, x1, y1] in slide px and the stops (the deck's pastel accent palette)
     gradient: [0, 1080, 1920, 0],
     gradientStops: ['#f6abc5', '#f9c5a0', '#f3e3a4', '#a8e5d2', '#a2d1f5', '#babaf5'],
-    pulseAlpha: 0.3,
+    pulseAlpha: 0.18,
     pulses: 128,
     speed: 200,                // px/s along the trace, at 1920x1080
     trail: 520,                // px of fading trail per pulse, half on each side
