@@ -240,6 +240,11 @@ html.print-pdf .reveal .slides .credit, html.reveal-print .reveal .slides .credi
   position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 0; pointer-events: none; display: block;
 }
 .reveal section.title-slide > :not(.mesh-bg), .reveal section.section-slide > :not(.mesh-bg) { position: relative; z-index: 1; }
+/* soft lifted shadow under the text, so it floats above the mesh (drop-shadow, not
+   text-shadow: text-shadow would paint over the clipped rainbow gradient) */
+.reveal section.title-slide > :not(.mesh-bg), .reveal section.section-slide > :not(.mesh-bg) {
+  filter: drop-shadow(4px 7px 5px rgba(5, 3, 9, 0.75)) drop-shadow(8px 16px 22px rgba(5, 3, 9, 0.6));
+}
 .rainbow-text {
   background: var(--rainbow); -webkit-background-clip: text; background-clip: text; color: transparent !important;
 }
