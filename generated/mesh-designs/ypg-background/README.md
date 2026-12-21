@@ -6,7 +6,7 @@ This continues design 6 (the "Questions?" slide) from `../README.md`, reworked f
   `yasec-de/yanartas-pillowbox-generator`). They are precomputed into `meshes/*.js`.
 * It has a single layer, with trace:space 1:3 (the stroke width is pitch / 4).
 * There is no warp and there are no keep-outs. Content sits on top and relies on contrast.
-* 75 muted grey-teal pulses chase along the traces, each leaving a fading trail. The traces,
+* 128 muted grey-teal pulses chase along the traces, each fading out symmetrically on both sides. The traces,
   joined end to end, form one long track. The pulses start evenly spaced along it, the whole set
   shifted by a random phase and each pulse by a small random jitter (taken modulo the track's
   length). They all move at the same speed, so the even spacing holds.
@@ -15,7 +15,7 @@ Open `index.html` in a browser. Query parameters:
 
 * `?mesh=p14n2` (default), `p14n4`, `p10n2` or `p10n4`. The name gives the pitch in slide px
   (10 or 14 px at 1920x1080) and the number of traces per ribbon (2 or 4).
-* `&pulses=75` sets the number of simultaneous pulses.
+* `&pulses=128` sets the number of simultaneous pulses.
 * `&demo=0` hides the demo text.
 * `&still=1` draws one still frame instead of animating.
 
