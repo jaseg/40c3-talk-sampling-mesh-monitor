@@ -37,9 +37,10 @@
     background: '#15111d',
     traceColor: '#2c2538',     // the mesh itself: barely above the #15111d background
     traceWidth: null,          // px at 1920x1080; null: pitch / 4 (trace:space 1:3)
-    pulseSat: 30,              // % saturation of the pulses' random hues (muted)
-    pulseLight: 62,            // % lightness
-    hues: 12,                  // pulses get one of this many evenly spaced hues, at random
+    // the pulses' colour comes from a slide-wide gradient overlay, so hue follows x/y:
+    // [x0, y0, x1, y1] in slide px and the stops (the deck's pastel accent palette)
+    gradient: [0, 1080, 1920, 0],
+    gradientStops: ['#f6abc5', '#f9c5a0', '#f3e3a4', '#a8e5d2', '#a2d1f5', '#babaf5'],
     pulseAlpha: 0.3,
     pulses: 128,
     speed: 200,                // px/s along the trace, at 1920x1080
@@ -69,7 +70,6 @@
     const phase = Math.random() * total;
     const pulses = Array.from({ length: o.pulses }, (_, k) => ({
       pos: (phase + (k + (Math.random() * 2 - 1) * o.jitter) * total / o.pulses + total) % total,
-      hue: Math.floor(Math.random() * o.hues),
     }));
     let age = 0;
 
@@ -79,6 +79,7 @@
       return [k, g - starts[k]];
     }
 
+    let tint = null;
     function layout() {
       const dpr = window.devicePixelRatio || 1;
       const cw = canvas.clientWidth || W, ch = canvas.clientHeight || H;
@@ -86,6 +87,9 @@
       scale = Math.max(canvas.width / W, canvas.height / H); // cover
       ox = (canvas.width - W * scale) / 2; oy = (canvas.height - H * scale) / 2;
       base.width = canvas.width; base.height = canvas.height;
+      const [x0, y0, x1, y1] = o.gradient;
+      tint = ctx.createLinearGradient(x0, y0, x1, y1); // (in slide px: drawn under the slide transform)
+      o.gradientStops.forEach((c, i, a) => tint.addColorStop(i / (a.length - 1), c));
       const b = base.getContext('2d');
       b.setTransform(scale, 0, 0, scale, ox, oy);
       b.strokeStyle = o.traceColor; b.lineWidth = tw;
@@ -100,18 +104,11 @@
     // All trails are drawn in a few batched strokes: each trail segment's brightness
     // falls off with its (sub-pixel) distance from the pulse's centre and is sorted
     // into one of LEVELS alpha levels; each level is one path, stroked once.
-    const LEVELS = 16;
+    const LEVELS = 32;
     function falloff(x) { return Math.exp(-4 * x * x) * (1 - x); } // x: 0 centre .. 1 tail
     function drawPulses(env) {
       const half = o.trail / 2;
-      // one path per hue and alpha level, made as needed
-      const paths = new Map();
-      const pathFor = (h, l) => {
-        const key = h * LEVELS + l;
-        let q = paths.get(key);
-        if (!q) paths.set(key, (q = new Path2D()));
-        return q;
-      };
+      const paths = Array.from({ length: LEVELS }, () => new Path2D());
       for (const p of pulses) {
         const [k, i] = locate(Math.floor(p.pos));
         const n = nets[k], len = lens[k], f = p.pos - Math.floor(p.pos);
@@ -128,21 +125,22 @@
             const mid = (dist + seg / 2) / half;
             if (mid >= 1) break;
             const l = Math.min(LEVELS - 1, Math.floor(falloff(mid) * LEVELS));
-            if (l !== lvl) { lvl = l; path = pathFor(p.hue, l); path.moveTo(px, py); }
+            if (l !== lvl) { lvl = l; path = paths[l]; path.moveTo(px, py); }
             px = n[2 * j]; py = n[2 * j + 1];
             path.lineTo(px, py);
             dist += seg; j += d;
           }
         }
       }
+      // stroked with the slide-wide gradient itself, so hue follows x/y; each
+      // level's brightness is its alpha
       ctx.lineWidth = tw;
-      for (const [key, q] of paths) {
-        const h = Math.floor(key / LEVELS), l = key % LEVELS;
-        if (!l) continue;
-        const a = (o.pulseAlpha * env * (l + 0.5) / LEVELS).toFixed(4);
-        ctx.strokeStyle = `hsla(${(h * 360 / o.hues).toFixed(1)},${o.pulseSat}%,${o.pulseLight}%,${a})`;
-        ctx.stroke(q);
+      ctx.strokeStyle = tint;
+      for (let l = 1; l < LEVELS; l++) {
+        ctx.globalAlpha = o.pulseAlpha * env * (l + 0.5) / LEVELS;
+        ctx.stroke(paths[l]);
       }
+      ctx.globalAlpha = 1;
     }
 
     function frame(t) {
