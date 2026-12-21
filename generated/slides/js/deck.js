@@ -205,7 +205,7 @@
     }
   }
   Reveal.on("ready", () => {
-    for (const slide of document.querySelectorAll(".reveal .slides section.title-slide, .reveal .slides section.section-slide")) {
+    for (const slide of document.querySelectorAll(".reveal .slides section.title-slide, .reveal .slides section.section-slide, .reveal .slides section.qa-slide")) {
       const canvas = document.createElement("canvas");
       canvas.className = "mesh-bg"; canvas.setAttribute("aria-hidden", "true");
       slide.prepend(canvas);

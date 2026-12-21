@@ -28,7 +28,7 @@ straight from a checkout. Images are referenced from the repository root (`../..
 | `css/theme.css` | Dark pastel theme (colours, fonts, layouts, credit footer) |
 | `js/deck.js` | reveal.js setup; starts/stops the animations with their slides |
 | `img/logos/*.svg`, `tools/convert_bmftr.sh`, `tools/dark_logos.js` | BMFTR logo converted from the EPS in the repo root; dark-mode BMFTR, TU Darmstadt and Prototype Fund logos (background dropped, black turned to ink, cropped). The other logos are used straight from the repo root |
-| `js/mesh-background.js`, `js/mesh/p14n2.js` | Animated security-mesh background of the title and chapter slides, copied from `generated/mesh-designs/ypg-background` on branch `claude/project-thread-fuliw7` (only change: a `pixelRatio` option). Only the current slide's canvas animates; print and reduced-motion get a still frame |
+| `js/mesh-background.js`, `js/mesh/p14n2.js` | Animated security-mesh background of the title, chapter and Q&A slides, copied from `generated/mesh-designs/ypg-background` on branch `claude/project-thread-fuliw7` (only change: a `pixelRatio` option). Only the current slide's canvas animates; print and reduced-motion get a still frame |
 | `js/anim/*.js` | The TDR and ETS animations, ported from their stand-alone pages |
 
 | `img/` | Images derived from the repository's originals (see below) |
