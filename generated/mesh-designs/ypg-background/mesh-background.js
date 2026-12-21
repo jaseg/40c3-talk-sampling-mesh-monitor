@@ -10,7 +10,9 @@
     background: '#15111d',
     traceColor: '#2c2538',     // the mesh itself: barely above the #15111d background
     traceWidth: null,          // px at 1920x1080; null: pitch / 4 (trace:space 1:3)
-    pulseColor: [112, 150, 148], // muted grey-teal, contrasting with the warm palette
+    pulseSat: 30,              // % saturation of the pulses' random hues (muted)
+    pulseLight: 62,            // % lightness
+    hues: 12,                  // pulses get one of this many evenly spaced hues, at random
     pulseAlpha: 0.3,
     pulses: 128,
     speed: 200,                // px/s along the trace, at 1920x1080
@@ -40,6 +42,7 @@
     const phase = Math.random() * total;
     const pulses = Array.from({ length: o.pulses }, (_, k) => ({
       pos: (phase + (k + (Math.random() * 2 - 1) * o.jitter) * total / o.pulses + total) % total,
+      hue: Math.floor(Math.random() * o.hues),
     }));
     let age = 0;
 
@@ -70,11 +73,18 @@
     // All trails are drawn in a few batched strokes: each trail segment's brightness
     // falls off with its (sub-pixel) distance from the pulse's centre and is sorted
     // into one of LEVELS alpha levels; each level is one path, stroked once.
-    const LEVELS = 32;
+    const LEVELS = 16;
     function falloff(x) { return Math.exp(-4 * x * x) * (1 - x); } // x: 0 centre .. 1 tail
     function drawPulses(env) {
       const half = o.trail / 2;
-      const paths = Array.from({ length: LEVELS }, () => new Path2D());
+      // one path per hue and alpha level, made as needed
+      const paths = new Map();
+      const pathFor = (h, l) => {
+        const key = h * LEVELS + l;
+        let q = paths.get(key);
+        if (!q) paths.set(key, (q = new Path2D()));
+        return q;
+      };
       for (const p of pulses) {
         const [k, i] = locate(Math.floor(p.pos));
         const n = nets[k], len = lens[k], f = p.pos - Math.floor(p.pos);
@@ -91,18 +101,20 @@
             const mid = (dist + seg / 2) / half;
             if (mid >= 1) break;
             const l = Math.min(LEVELS - 1, Math.floor(falloff(mid) * LEVELS));
-            if (l !== lvl) { lvl = l; path = paths[l]; path.moveTo(px, py); }
+            if (l !== lvl) { lvl = l; path = pathFor(p.hue, l); path.moveTo(px, py); }
             px = n[2 * j]; py = n[2 * j + 1];
             path.lineTo(px, py);
             dist += seg; j += d;
           }
         }
       }
-      const [r, g, bl] = o.pulseColor;
       ctx.lineWidth = tw;
-      for (let l = 1; l < LEVELS; l++) {
-        ctx.strokeStyle = `rgba(${r},${g},${bl},${(o.pulseAlpha * env * (l + 0.5) / LEVELS).toFixed(4)})`;
-        ctx.stroke(paths[l]);
+      for (const [key, q] of paths) {
+        const h = Math.floor(key / LEVELS), l = key % LEVELS;
+        if (!l) continue;
+        const a = (o.pulseAlpha * env * (l + 0.5) / LEVELS).toFixed(4);
+        ctx.strokeStyle = `hsla(${(h * 360 / o.hues).toFixed(1)},${o.pulseSat}%,${o.pulseLight}%,${a})`;
+        ctx.stroke(q);
       }
     }
 
