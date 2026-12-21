@@ -16,7 +16,7 @@
     gradientStops: ['#f6abc5', '#f9c5a0', '#f3e3a4', '#a8e5d2', '#a2d1f5', '#babaf5'],
     pulseAlpha: 0.09,
     pulses: 48,
-    speed: 200,                // px/s along the trace, at 1920x1080
+    speed: 40,                 // px/s along the trace, at 1920x1080
     trail: 520,                // px of fading trail per pulse, half on each side
     jitter: 0.15,              // random offset of each pulse, as a share of their spacing
     still: false,              // true: draw one still frame (e.g. for prefers-reduced-motion)
