@@ -2,6 +2,13 @@
 
 Dr.-Ing. Jan Sebastian Götte, 40C3, 2026-12-28
 
+![](BMFTR_en_grau_gef_durch.eps)
+![](PTF_Banner_Dunkel_EN.svg)
+![](Logo NLnet Foundation.svg)
+![](NGI0CommonsFund_tag_white_mono.svg)
+![](tuda_logo_RGB.svg)
+![](ashen-logo-dark.svg)
+
 <!--
 Markdown format notes:
 
@@ -393,6 +400,8 @@ You can design your own mesh. Decide:
 * Many more outputs via deep switch matrix
 * Fast: cheap FPGA and two parallel samplers
 * Open source, available today
+* Next up: *Yanartas Weft* environmental tamper sensor
+* Crowdfunding spring 2027
 
 ![](board_warp.jpg)
 
@@ -410,16 +419,16 @@ You can design your own mesh. Decide:
 * 2000s: 20 000 € for ready-made rackmount HSMs
 * Now: 150 € to build your own security mesh
 
-### Outlook
-
-* *ashen* secure monitoring firmware release
-* *Yanartas* hardware work in progress:
-    * Weft environmental sensor
-    * Raspberry Pi CM5 pillowbox enclosure
-* Crowdfunding spring 2027
-* Ideas, applications, hardware? *Let's collaborate!*
-
 ### Questions?
 
+* Crowdfunding spring 2027
+* Ideas, applications, hardware? *Let's collaborate!*
 * ashen@jaseg.de
+
+![](BMFTR_en_grau_gef_durch.eps)
+![](PTF_Banner_Dunkel_EN.svg)
+![](Logo NLnet Foundation.svg)
+![](NGI0CommonsFund_tag_white_mono.svg)
+![](tuda_logo_RGB.svg)
+![](ashen-logo-dark.svg)
 
