@@ -502,9 +502,7 @@ function drawInset() {
   drawNotch(ctx);
   ctx.restore();
   ctx.strokeStyle = ZC; ctx.lineWidth = 1.5; ctx.strokeRect(Dd.x, Dd.y, Dd.w, Dd.h);
-  label("damaged trace (magnified)", Dd.x, Dd.y - 12, { col: "#f8e3a1", font: "600 13px Inter, sans-serif" });
-  label("jagged notch narrows the trace", Dd.x, Dd.y + Dd.h + 16);
-  label("but does not cut it", Dd.x, Dd.y + Dd.h + 32);
+  label("damage", Dd.x, Dd.y - 12, { col: "#f8e3a1", font: "600 13px Inter, sans-serif" });
 }
 
 function drawPlot(tau, t) {
