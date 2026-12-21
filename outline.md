@@ -105,7 +105,7 @@ Covering a surface with a meandering conductor shows up in *1866*, and is still 
 ![](US3772674-drawings-page-3.png)
 
 > [!NOTE]
-> Image credit: US Patent US3772674A, Inventor: Albert M. Jackson, Lockheed Martin Corp.
+> Image credit: US Patent US3772674A, Inventor: Albert M. Jackson, Martin Marietta Corp.
 
 ### Recent History
 
@@ -382,8 +382,8 @@ You can design your own mesh. Decide:
 ![](pillowbox-mesh.jpg)
 
 > [!NOTE]
-> Paper reference: Adrien Bedel, Yoann Coudert-Osmont, Jonàs Martínez, Rahnuma Islam Nishat, Sue Whitesides, et al..
-> Closed space-filling curves with controlled orientation for 3D printing. Computer Graphics Forum, In press.
+> Paper reference: Adrien Bedel, Yoann Coudert-Osmont, Jonàs Martínez, Rahnuma Islam Nishat, Sue Whitesides, and Sylvain
+> Lefebvre. Closed space-filling curves with controlled orientation for 3D printing. Computer Graphics Forum, In press.
 > DOI: 10.1111/cgf.14488. URL: https://inria.hal.science/hal-03185200/file/ClosedSpaceFillingCurve.pdf
 
 ### Yanartas Warp Monitoring
