@@ -1,13 +1,15 @@
 # Monitoring Security Meshes with Time Domain Reflectometry
 
-Dr.-Ing. Jan Sebastian Götte, 40C3, 2026-12-28
+Dr.-Ing. Jan Sebastian Götte
+ashen@jaseg.de
+40C3, Hamburg, 2026-12-28
 
 ![](BMFTR_en_grau_gef_durch.eps)
 ![](PTF_Banner_Dunkel_EN.svg)
 ![](Logo NLnet Foundation.svg)
 ![](NGI0CommonsFund_tag_white_mono.svg)
 ![](tuda_logo_RGB.svg)
-![](ashen-logo-dark.svg)
+![](ashen-logo-text-dark-plain.svg)
 
 <!--
 Markdown format notes:
@@ -430,5 +432,5 @@ You can design your own mesh. Decide:
 ![](Logo NLnet Foundation.svg)
 ![](NGI0CommonsFund_tag_white_mono.svg)
 ![](tuda_logo_RGB.svg)
-![](ashen-logo-dark.svg)
+![](ashen-logo-text-dark-plain.svg)
 
