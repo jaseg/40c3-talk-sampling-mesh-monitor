@@ -94,25 +94,42 @@
       }
     }
 
-    function drawPulse(p, env) {
-      const [k, i0] = locate(Math.floor(p.pos));
-      const n = nets[k], len = lens[k];
-      // symmetrical: the trail fades out on both sides of the pulse, trail / 2 each way
-      const pts = Math.round(o.trail / 2 / step), chunks = 26, per = Math.max(1, Math.round(pts / chunks));
-      const [r, g, bl] = o.pulseColor;
-      ctx.lineWidth = tw;
-      for (let c = 0; c < chunks; c++) {
-        const x = (c + 0.5) / chunks, a = o.pulseAlpha * env * Math.exp(-4 * x * x) * (1 - x);
-        ctx.strokeStyle = `rgba(${r},${g},${bl},${a.toFixed(3)})`;
-        ctx.beginPath();
+    // All trails are drawn in a few batched strokes: each trail segment's brightness
+    // falls off with its (sub-pixel) distance from the pulse's centre and is sorted
+    // into one of LEVELS alpha levels; each level is one path, stroked once.
+    const LEVELS = 32;
+    function falloff(x) { return Math.exp(-4 * x * x) * (1 - x); } // x: 0 centre .. 1 tail
+    function drawPulses(env) {
+      const half = o.trail / 2;
+      const paths = Array.from({ length: LEVELS }, () => new Path2D());
+      for (const p of pulses) {
+        const [k, i] = locate(Math.floor(p.pos));
+        const n = nets[k], len = lens[k], f = p.pos - Math.floor(p.pos);
+        if (i + 1 >= len) continue;
+        // the centre, between points i and i + 1
+        const cx = n[2 * i] + f * (n[2 * i + 2] - n[2 * i]);
+        const cy = n[2 * i + 1] + f * (n[2 * i + 3] - n[2 * i + 1]);
         for (const d of [-1, 1]) {
-          for (let j = 0; j <= per; j++) {
-            const i = i0 + d * (c * per + j);
-            if (i < 0 || i >= len) break; // (a trace's ends sit at the hidden exit)
-            j ? ctx.lineTo(n[2 * i], n[2 * i + 1]) : ctx.moveTo(n[2 * i], n[2 * i + 1]);
+          let px = cx, py = cy, dist = 0, lvl = -1, path = null;
+          let j = d > 0 ? i + 1 : i; // first point beyond the centre this way
+          let first = d > 0 ? (1 - f) * step : f * step;
+          while (j >= 0 && j < len) {
+            const seg = first; first = step;
+            const mid = (dist + seg / 2) / half;
+            if (mid >= 1) break;
+            const l = Math.min(LEVELS - 1, Math.floor(falloff(mid) * LEVELS));
+            if (l !== lvl) { lvl = l; path = paths[l]; path.moveTo(px, py); }
+            px = n[2 * j]; py = n[2 * j + 1];
+            path.lineTo(px, py);
+            dist += seg; j += d;
           }
         }
-        ctx.stroke();
+      }
+      const [r, g, bl] = o.pulseColor;
+      ctx.lineWidth = tw;
+      for (let l = 1; l < LEVELS; l++) {
+        ctx.strokeStyle = `rgba(${r},${g},${bl},${(o.pulseAlpha * env * (l + 0.5) / LEVELS).toFixed(4)})`;
+        ctx.stroke(paths[l]);
       }
     }
 
@@ -127,7 +144,7 @@
       ctx.lineCap = 'butt'; // (round caps would bead where the trail's chunks meet)
       advance(dt);
       const env = reduced ? 1 : Math.min(1, age / 1.5); // fade in on load
-      for (const p of pulses) drawPulse(p, env);
+      drawPulses(env);
       if (!reduced && running) schedule();
     }
     function advance(dt) {
