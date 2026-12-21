@@ -273,10 +273,12 @@ html.print-pdf .reveal .slides .credit, html.reveal-print .reveal .slides .credi
 .reveal .logos { display: flex; align-items: center; gap: 44px; margin-top: 56px; }
 .reveal .logos img { height: 78px; width: auto; display: block; margin: 0; }
 .reveal .qa-slide .logos { justify-content: center; margin-top: 64px; }
-/* logos with small type get more height (BMFTR +50 %, PTF +35 %, TUDa +20 % in type size) */
-.reveal .logos img.logo-bmftr { height: 115px; }
+/* per-logo heights, chosen so the lettering comes out at roughly the same size */
+.reveal .logos img.logo-bmftr { height: 170px; }
 .reveal .logos img.logo-ptf { height: 83px; }
-.reveal .logos img.logo-tuda { height: 69px; }
+.reveal .logos img.logo-tuda { height: 92px; }
+.reveal .logos img.logo-ngi { height: 58px; }
+.reveal .logos img.logo-ashen { height: 58px; }
 
 /* Sources slide */
 .reveal .sources { columns: 2; column-gap: 64px; font-size: 21px; line-height: 1.3; color: var(--ink-soft); }
