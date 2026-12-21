@@ -275,7 +275,7 @@ html.print-pdf .reveal .slides .credit, html.reveal-print .reveal .slides .credi
 .reveal .qa-slide .logos { justify-content: center; margin-top: 64px; }
 /* logos with small type get more height (BMFTR +50 %, PTF +35 %, TUDa +20 % in type size) */
 .reveal .logos img.logo-bmftr { height: 115px; }
-.reveal .logos img.logo-ptf { height: 105px; }
+.reveal .logos img.logo-ptf { height: 83px; }
 .reveal .logos img.logo-tuda { height: 69px; }
 
 /* Sources slide */

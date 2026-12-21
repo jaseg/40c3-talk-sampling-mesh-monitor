@@ -1,4 +1,4 @@
-// Dark-mode versions of the BMFTR and TU Darmstadt logos for the title and Q&A slides:
+// Dark-mode versions of the BMFTR, TU Darmstadt and Prototype Fund logos for the title and Q&A slides:
 // drops the white background, turns the black artwork into the deck's ink colour and
 // crops the viewBox to the artwork. Run after tools/convert_bmftr.sh:
 //   node tools/dark_logos.js
@@ -13,6 +13,8 @@ const jobs = [
   { src: "../../tuda_logo_RGB.svg", out: "img/logos/tuda-dark.svg", fix: (s) => s
       .replace(/<polygon class="cls-2"[^>]*\/>/, "")                     // white background
       .replace(".cls-1{fill:#000;}", `.cls-1{fill:${INK};}`) },
+  { src: "../../PTF_Banner_Dunkel_EN.svg", out: "img/logos/ptf-dark.svg", fix: (s) => s
+      .replace(/<rect class="cls-6"[^>]*\/>/, "") },                      // black banner background
 ];
 (async () => {
   const b = await chromium.launch(), p = await b.newPage();
