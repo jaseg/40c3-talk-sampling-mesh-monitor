@@ -9,7 +9,7 @@ ashen@jaseg.de
 ![](Logo NLnet Foundation.svg)
 ![](NGI0CommonsFund_tag_white_mono.svg)
 ![](tuda_logo_RGB.svg)
-![](ashen-logo-dark.svg)
+![](ashen-logo-text-dark-plain.svg)
 
 <!--
 Markdown format notes:
@@ -432,5 +432,5 @@ You can design your own mesh. Decide:
 ![](Logo NLnet Foundation.svg)
 ![](NGI0CommonsFund_tag_white_mono.svg)
 ![](tuda_logo_RGB.svg)
-![](ashen-logo-dark.svg)
+![](ashen-logo-text-dark-plain.svg)
 
