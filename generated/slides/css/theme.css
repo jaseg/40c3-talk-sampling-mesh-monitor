@@ -212,6 +212,12 @@ html.print-pdf .reveal .slides, html.reveal-print .reveal .slides { outline: non
   font-family: var(--font-head); font-size: calc(22px * var(--k, 1));
   margin-right: calc(10px * var(--k, 1)); font-variant-numeric: tabular-nums;
 }
+.deck-footer .steps { display: flex; gap: calc(7px * var(--k, 1)); margin-right: calc(14px * var(--k, 1)); }
+.deck-footer .steps i {
+  display: block; width: calc(11px * var(--k, 1)); height: calc(11px * var(--k, 1)); border-radius: 50%;
+  box-sizing: border-box; border: calc(2px * var(--k, 1)) solid var(--ink-dim);
+}
+.deck-footer .steps i.on { background: var(--lavender); border-color: var(--lavender); }
 .deck-footer button {
   display: grid; place-items: center; cursor: pointer;
   width: calc(44px * var(--k, 1)); height: calc(44px * var(--k, 1));

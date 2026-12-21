@@ -135,6 +135,15 @@
       line.append(lbl, ...Array.from(c.childNodes, (n) => n.cloneNode(true)));
       slot.append(line);
     }
+    // animation slides: one dot per step (fragment), filled once that step is shown
+    const steps = footer.querySelector(".steps");
+    const frags = slide.classList.contains("anim-slide") ? slide.querySelectorAll(".fragment") : [];
+    steps.textContent = "";
+    for (const f of frags) {
+      const dot = document.createElement("i");
+      if (f.classList.contains("visible")) dot.className = "on";
+      steps.append(dot);
+    }
     footer.querySelector(".num").textContent = (Reveal.getSlidePastCount() + 1) + " / " + Reveal.getTotalSlides();
     footer.querySelector(".prev").disabled = Reveal.isFirstSlide() && !Reveal.availableFragments().prev;
     footer.querySelector(".next").disabled = Reveal.isLastSlide() && !Reveal.availableFragments().next;
