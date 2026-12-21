@@ -235,6 +235,11 @@ html.print-pdf .reveal .slides .credit, html.reveal-print .reveal .slides .credi
 .reveal section.title-slide, .reveal section.section-slide, .reveal section.qa-slide {
   display: flex !important; flex-direction: column; justify-content: center;
 }
+/* animated mesh background (js/mesh-background.js), drawn under the content */
+.reveal section > canvas.mesh-bg {
+  position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 0; pointer-events: none; display: block;
+}
+.reveal section.title-slide > :not(.mesh-bg), .reveal section.section-slide > :not(.mesh-bg) { position: relative; z-index: 1; }
 .rainbow-text {
   background: var(--rainbow); -webkit-background-clip: text; background-clip: text; color: transparent !important;
 }

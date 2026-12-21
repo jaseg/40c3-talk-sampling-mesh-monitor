@@ -27,6 +27,7 @@ straight from a checkout. Images are referenced from the repository root (`../..
 | `index.html` | All slides |
 | `css/theme.css` | Dark pastel theme (colours, fonts, layouts, credit footer) |
 | `js/deck.js` | reveal.js setup; starts/stops the animations with their slides |
+| `js/mesh-background.js`, `js/mesh/p14n2.js` | Animated security-mesh background of the title and chapter slides, copied from `generated/mesh-designs/ypg-background` on branch `claude/project-thread-fuliw7` (only change: a `pixelRatio` option). Only the current slide's canvas animates; print and reduced-motion get a still frame |
 | `js/anim/*.js` | The TDR and ETS animations, ported from their stand-alone pages |
 
 | `img/` | Images derived from the repository's originals (see below) |

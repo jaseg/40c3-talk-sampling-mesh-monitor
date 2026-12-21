@@ -180,6 +180,40 @@
   Reveal.on("fragmenthidden", updateFooter);
   Reveal.on("resize", layoutFooter);
 
+  // Animated security-mesh background (from the design exploration) on the title slide
+  // and the chapter title cards. Only the current slide's canvas runs; it is drawn at
+  // the deck's on-screen scale. Print and reduced-motion get one still frame.
+  const meshSlides = [];
+  let meshLive = null;
+  function meshSync() {
+    if (!window.meshBackground || !window.MESHES) return;
+    const cur = Reveal.getCurrentSlide();
+    const hit = meshSlides.find((m) => m.slide === cur);
+    if (meshLive && meshLive !== hit) {
+      meshLive.bg.stop(); meshLive.bg = null; meshLive.canvas.width = meshLive.canvas.height = 1; meshLive = null;
+    }
+    if (hit && !hit.bg) {
+      const printing = document.documentElement.classList.contains("print-pdf") || /print-pdf/.test(location.search);
+      const still = printing || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+      hit.bg = meshBackground(hit.canvas, MESHES.p14n2, {
+        still,
+        pixelRatio: () => Math.min(2, (window.devicePixelRatio || 1) * (printing ? 1 : Reveal.getScale())),
+      });
+      meshLive = hit;
+    }
+  }
+  Reveal.on("ready", () => {
+    for (const slide of document.querySelectorAll(".reveal .slides section.title-slide, .reveal .slides section.section-slide")) {
+      const canvas = document.createElement("canvas");
+      canvas.className = "mesh-bg"; canvas.setAttribute("aria-hidden", "true");
+      slide.prepend(canvas);
+      meshSlides.push({ slide, canvas, bg: null });
+    }
+    meshSync();
+  });
+  Reveal.on("slidechanged", meshSync);
+  Reveal.on("resize", () => { if (meshLive) { meshLive.bg.stop(); meshLive.bg = null; meshLive = null; meshSync(); } });
+
   // For screenshots and tests
   window.deckAnimations = instances;
 
