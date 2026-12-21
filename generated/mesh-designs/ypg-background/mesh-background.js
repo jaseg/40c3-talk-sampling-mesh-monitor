@@ -3,7 +3,7 @@
 // trailing off symmetrically on both sides. No keep-outs: content sits on top and relies on
 // contrast.
 //
-//   const bg = meshBackground(canvas, MESHES.p14n2, { pulses: 128 });
+//   const bg = meshBackground(canvas, MESHES.p14n2, { pulses: 48 });
 //   bg.stop();
 (function () {
   const DEFAULTS = {
@@ -15,7 +15,7 @@
     gradient: [0, 1080, 1920, 0],
     gradientStops: ['#f6abc5', '#f9c5a0', '#f3e3a4', '#a8e5d2', '#a2d1f5', '#babaf5'],
     pulseAlpha: 0.09,
-    pulses: 128,
+    pulses: 48,
     speed: 200,                // px/s along the trace, at 1920x1080
     trail: 520,                // px of fading trail per pulse, half on each side
     jitter: 0.15,              // random offset of each pulse, as a share of their spacing
