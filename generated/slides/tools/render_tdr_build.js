@@ -12,7 +12,7 @@ const here = __dirname;
     <body style="margin:0;background:transparent">
     <div id="r" data-static="1"><div class="anim-stage" style="width:1200px;height:600px"><canvas></canvas></div>
     <div style="display:none"><button data-ctl="play"></button><button data-ctl="restart"></button>
-    <input data-ctl="speed" type="range" min="-3" max="10" value="0"><span data-ctl="speedv"></span><button data-ctl="speed1"></button></div></div>
+    <input data-ctl="speed" type="range" min="0" max="3" step="0.05" value="1"><span data-ctl="speedv"></span><button data-ctl="speed1"></button></div></div>
     <script src="file://${path.join(here, "tdr-build.js")}"></script>`);
   await page.goto("file://" + tmp);
   const url = await page.evaluate(async () => {

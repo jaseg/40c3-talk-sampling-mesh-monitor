@@ -219,11 +219,11 @@ function vGate(t) {
 let simT = 0;               // ns since start
 let playing = false;
 const NS_PER_SEC = 2.5;     // at 1x speed: 2.5 ns of sim time per real second
-let userSpeedExp = 0;
+let userSpeed = 1;         // linear speed factor, 0..3
 
 const cycleOf = (t) => Math.floor(t / PERIOD);
 function speedFactor() {
-  return Math.pow(2, userSpeedExp);
+  return userSpeed;
 }
 
 // ---------------------------------------------------------------------------
@@ -551,13 +551,13 @@ function frame(ts) {
 // ---------------------------------------------------------------------------
 const $ = (id) => root.querySelector('[data-ctl="' + id + '"]');
 function restart() { simT = 0; }
-function setSpeed(e) { userSpeedExp = Math.max(-3, Math.min(10, e)); $("speed").value = userSpeedExp;
-  const f = Math.pow(2, userSpeedExp); $("speedv").textContent = (f < 1 ? f.toFixed(3).replace(/0+$/, "") : f) + "×"; }
+function setSpeed(v) { userSpeed = Math.round(Math.max(0, Math.min(3, v)) * 20) / 20; $("speed").value = userSpeed;
+  $("speedv").textContent = userSpeed + "×"; }
 function setPlaying(p) { playing = p; $("play").textContent = playing ? "Pause" : "Play"; }
 $("play").onclick = () => setPlaying(!playing);
 $("restart").onclick = restart;
 $("speed").oninput = (e) => setSpeed(+e.target.value);
-$("speed1").onclick = () => setSpeed(0);
+$("speed1").onclick = () => setSpeed(1);
 
 // Test hook: render a given simulated time without the animation loop
 const renderAt = (tNs) => { simT = tNs; draw(); };
