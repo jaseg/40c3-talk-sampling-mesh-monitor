@@ -36,6 +36,7 @@ straight from a checkout. Images are referenced from the repository root (`../..
 | `tools/tdr-build.js` | Hand-edited variant of `tdr-principle.js`: the static "How to Build a TDR" diagram (FPGA, differential signals and mesh) |
 | `tools/render_tdr_build.js` | Renders `tools/tdr-build.js` to `img/tdr-build.png` |
 | `tools/scans.html`, `tools/bake_scans.js` | Source and renderer of the dark-mode scans in `img/dark/` |
+| `tools/make_qr.py` | Generates the QR codes in `img/qr/` (needs `segno`) |
 | `tools/render_svg.js` | Playwright helper used by `flatten_scans.py` to rasterise SVGs at high resolution |
 | `vendor/` | reveal.js (MIT) and Inter / Space Grotesk fonts (OFL) |
 

@@ -318,3 +318,8 @@ html.print-pdf .reveal .slides .credit, html.reveal-print .reveal .slides .credi
 .viewer-close { position: absolute; top: 12px; right: 16px; width: 44px; height: 44px; border: 0; border-radius: 22px;
   background: rgba(58, 49, 80, 0.8); color: #f1ecf8; font: 28px/44px Inter, sans-serif; cursor: pointer; }
 @media print { .viewer { display: none !important; } }
+
+/* QR code under the bullet points */
+.with-qr { display: flex; flex-direction: column; justify-content: center; gap: 40px; }
+.reveal .qr { display: flex; align-items: center; gap: 24px; font-size: 26px; color: var(--ink-dim); }
+.reveal .qr img { width: 180px; height: 180px; max-width: none; image-rendering: pixelated; }
