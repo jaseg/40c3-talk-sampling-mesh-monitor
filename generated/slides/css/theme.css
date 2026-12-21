@@ -47,7 +47,8 @@
   --pad-x: 120px;
 }
 
-.reveal-viewport { background: var(--bg); }
+/* Letterbox around the slide (narrow or tall screens), darker than the slide itself */
+.reveal-viewport { background: #09070d; }
 
 .reveal {
   font-family: var(--font-body);
@@ -57,16 +58,18 @@
   line-height: 1.4;
 }
 
-/* Soft pastel glows in two corners of every slide */
-.reveal-viewport::before {
-  content: ""; position: fixed; inset: 0; pointer-events: none;
-  background:
-    radial-gradient(1100px 700px at 105% -10%, rgba(195, 177, 245, 0.13), transparent 70%),
-    radial-gradient(900px 600px at -10% 115%, rgba(245, 169, 200, 0.10), transparent 70%);
-}
-
 /* ---------- Slide frame ---------- */
 .reveal .slides { text-align: left; }
+/* The slide box: background with soft pastel glows in two corners, and a thin frame that
+   stays about 1.5 screen pixels wide at any scale (--deck-k is set by js/deck.js) */
+.reveal .slides {
+  background:
+    radial-gradient(1100px 700px at 105% -10%, rgba(195, 177, 245, 0.13), transparent 70%),
+    radial-gradient(900px 600px at -10% 115%, rgba(245, 169, 200, 0.10), transparent 70%),
+    var(--bg);
+  outline: calc(1.5px / var(--deck-k, 1)) solid #3a3150;
+}
+html.print-pdf .reveal .slides, html.reveal-print .reveal .slides { outline: none; }
 .reveal .slides > section,
 .reveal .slides > section > section {
   box-sizing: border-box;
@@ -321,5 +324,6 @@ html.print-pdf .reveal .slides .credit, html.reveal-print .reveal .slides .credi
 
 /* QR code under the bullet points */
 .with-qr { display: flex; flex-direction: column; justify-content: center; gap: 40px; }
-.reveal .qr { display: flex; align-items: center; gap: 24px; font-size: 26px; color: var(--ink-dim); }
+.reveal .qr { display: flex; flex-direction: column; align-items: center; gap: 14px; font-size: 24px; }
+.reveal .qr a { color: var(--ink-dim); border-bottom: none; }
 .reveal .qr img { width: 180px; height: 180px; max-width: none; image-rendering: pixelated; }

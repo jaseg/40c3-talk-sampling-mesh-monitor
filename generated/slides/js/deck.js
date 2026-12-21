@@ -101,6 +101,7 @@
     progress: true,
     slideNumber: false,
     transition: "none",
+    scrollActivationWidth: null,   // keep the slide view on narrow phones (no automatic scroll view)
     backgroundTransition: "none",
     pdfSeparateFragments: false,
     plugins: window.RevealNotes ? [RevealNotes] : [],
@@ -115,6 +116,7 @@
     const host = document.querySelector(".reveal").getBoundingClientRect();
     const k = deckScale();
     footer.style.setProperty("--k", k);
+    document.querySelector(".reveal").style.setProperty("--deck-k", k);
     footer.style.left = (box.left - host.left) + "px";
     footer.style.width = box.width + "px";
     footer.style.height = (96 * k) + "px";
@@ -162,6 +164,15 @@
     Reveal.on("fragmentshown", saveSlide);
     Reveal.on("fragmenthidden", saveSlide);
   });
+
+  // Keep a margin around the slide unless the screen has (nearly) the slide's 16:9 shape,
+  // so that on phones in portrait the slide doesn't touch the screen edges.
+  function fitMargin() {
+    const a = window.innerWidth / window.innerHeight, m = Math.abs(a / (16 / 9) - 1) > 0.08 ? 0.04 : 0;
+    if (Reveal.getConfig().margin !== m) Reveal.configure({ margin: m });
+  }
+  Reveal.on("ready", fitMargin);
+  window.addEventListener("resize", fitMargin);
 
   Reveal.on("ready", () => { layoutFooter(); updateFooter(); });
   Reveal.on("slidechanged", updateFooter);
