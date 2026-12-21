@@ -1,5 +1,7 @@
 # Monitoring Security Meshes with Time Domain Reflectometry
 
+Dr.-Ing. Jan Sebastian Götte, 40C3, 2026-12-28
+
 <!--
 Markdown format notes:
 
@@ -28,6 +30,9 @@ HTML comments like this one are omitted from output
 >  If the NSA can't do better, let's not kid ourselves - we won't either.
 >  If we can't prevent access to a computer, we can at least penalize it.
 >  The priority isn't intrusion prevention anymore, it's intrusion detection.
+
+> [!NOTE]
+> Source: David G. Boak, A History of U.S. Communications Security (The David G. Boak Lecture), Volume II, US NSA, 1981
 
 <!-- ![](boak-title.svg) -->
 
@@ -78,7 +83,7 @@ Covering a surface with a meandering conductor shows up in *1866*, and is still 
 > Specifications relating to Safes, Strong Rooms, Tills", British Patent Office, 1873, on archive.org via Google books:
 > https://archive.org/details/patentsforinven21offigoog
 
-### Intrusion attempts
+### Intrusion Attempts
 
 * The tech changed, but the basic ideas didn't
 * Sparkasse Gelsenkirchen might have wanted some of Guernsey's wires in late 2025
@@ -169,7 +174,7 @@ Covering a surface with a meandering conductor shows up in *1866*, and is still 
 > [!NOTE]
 > Illustration of TDR. Branch: claude/tdr-animation
 
-### Side note: Equivalent-Time Sampling
+### Side Note: Equivalent-Time Sampling
 
 * TDR signals are *fast*: nanoseconds per meter
 * Directly digitizing: stupid fast ADC, chonky FPGA. Veeery expensive!
@@ -241,7 +246,7 @@ Covering a surface with a meandering conductor shows up in *1866*, and is still 
 * RF Schottky diodes for cheap, fast sampling gate
 * BAT15-04W: > 10 GHz for 0.35 €
 * Logic makes fast edges, diode samplers need short pulses
-* Solution: a *clip Line*
+* Solution: a *clip line*
 
 ![](tek-clip-line.svg)
 
@@ -249,7 +254,7 @@ Covering a surface with a meandering conductor shows up in *1866*, and is still 
 > Image source: Tektronix Circuit Concepts: Sampling Oscilloscope Circuits, part no. 062-1172-00, p. 77, Fig. 3-4, "3S1
 > Gate Generators"
 
-### Putting it all together
+### Putting It All Together
 
 * Proof of concept
 * Left: Specimen, four mesh pitches
@@ -293,7 +298,7 @@ Covering a surface with a meandering conductor shows up in *1866*, and is still 
 ![Scope probe touching](plot-corr-probe.png)
 ![30 mm wire soldered on](plot-corr-wire.png)
 
-### Results: Making room
+### Results: Making Room
 
 * Let's say you make room for a hole
 * Minimal patch
@@ -323,7 +328,7 @@ Covering a surface with a meandering conductor shows up in *1866*, and is still 
 
 <!-- FIXME nlnet and ptf logos -->
 
-### Designing meshes
+### Designing Meshes
 
 You can design your own mesh. Decide:
 * Process and material
@@ -383,7 +388,7 @@ You can design your own mesh. Decide:
 
 ### Yanartas Warp Monitoring
 
-* *Yanartas Warp*: proff-of-concept monitor
+* *Yanartas Warp*: proof-of-concept monitor
 * Sampling TDR approach
 * Many more outputs via deep switch matrix
 * Fast: cheap FPGA and two parallel samplers
