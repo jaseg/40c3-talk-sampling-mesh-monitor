@@ -57,23 +57,11 @@ HTML comments like this one are omitted from output
 > [!NOTE]
 > Image credit: tee.fail: Jalen Chuang, Alex Seto, Nicolas Berrios, Stephan van Schaik, Christina Garman and Daniel Genkin
 
-### Tamper Response
+### Security Meshes
 
-* Electronic *tamper sensor* triggers automatic *tamper response*
-    * Alarm bell
-    * Calling the police
-    * Erase secrets
-    * Spread dye over paper contents
-    * Energetic materials
-> ![](pal-membrane.svg)
-> [!NOTE]
-> Image source: Ashton Carter et al., eds. Managing Nuclear Operations. Washington, D.C: Brookings Institution, 1987.
-> 751 pp. ISBN: 978-0-8157-1313-5.
-
-### Tamper Sensors
-
-* Security meshes are almost as old as electronics
-* First patent in 1866
+* Security meshes cover a surface with a wire
+* Detect cutting or drilling
+* Approach almost as old as electronics
 * Slew of patents in the 1870s
 * Side note: Let's call these "Tamper Sensing Mesh" instead of "Security Mesh"
 
@@ -91,6 +79,19 @@ Covering a surface with a meandering conductor shows up in *1866*, and is still 
 > Image credit: GB Patent GB 1866 No 717, Inventor: Thomas Bewsher Moxon, from "Patents for Inventions. Abridgments of
 > Specifications relating to Safes, Strong Rooms, Tills", British Patent Office, 1873, on archive.org via Google books:
 > https://archive.org/details/patentsforinven21offigoog
+
+### Tamper Response
+
+* Electronic *tamper sensor* triggers automatic *tamper response*
+    * Alarm bell
+    * Calling the police
+    * Erase secrets
+    * Spread dye over paper contents
+    * Energetic materials
+> ![](pal-membrane.svg)
+> [!NOTE]
+> Image source: Ashton Carter et al., eds. Managing Nuclear Operations. Washington, D.C: Brookings Institution, 1987.
+> 751 pp. ISBN: 978-0-8157-1313-5.
 
 ### Intrusion Attempts
 
@@ -156,6 +157,7 @@ Covering a surface with a meandering conductor shows up in *1866*, and is still 
 * 100 x 100 mm ^ 2 mesh, 150 µm traces: ~32 m of trace, ~110 Ω.
 * 300 µm hole: +0.65 mΩ (6 ppm ~= 1.5 mK)
 * Two layers, 200 µm hole: +1.1 mΩ (10 ppm, 2.5 mK)
+* Undetectable by resistance alone!
 
 ![](single300_top.png)
 ![](double200_section.png)
@@ -229,6 +231,19 @@ Covering a surface with a meandering conductor shows up in *1866*, and is still 
 
 ![](pulse_gen_discrete.svg)
 
+### Fast Sampling
+
+* RF Schottky diodes for cheap, fast sampling gate
+* BAT15-04W: > 10 GHz for 0.35 €
+* Logic makes fast edges, diode samplers need short pulses
+* Solution: a *clip line*
+
+![](tek-clip-line.svg)
+
+> [!NOTE]
+> Image source: Tektronix Circuit Concepts: Sampling Oscilloscope Circuits, part no. 062-1172-00, p. 77, Fig. 3-4, "3S1
+> Gate Generators"
+
 ### Coupling Signals
 
 * Stimulus into the mesh, echoes into the sampler
@@ -249,19 +264,6 @@ Covering a surface with a meandering conductor shows up in *1866*, and is still 
 * One TDR for several meshes
 
 ![](tdr_routing_dark.svg)
-
-### Fast Sampling
-
-* RF Schottky diodes for cheap, fast sampling gate
-* BAT15-04W: > 10 GHz for 0.35 €
-* Logic makes fast edges, diode samplers need short pulses
-* Solution: a *clip line*
-
-![](tek-clip-line.svg)
-
-> [!NOTE]
-> Image source: Tektronix Circuit Concepts: Sampling Oscilloscope Circuits, part no. 062-1172-00, p. 77, Fig. 3-4, "3S1
-> Gate Generators"
 
 ### Putting It All Together
 
