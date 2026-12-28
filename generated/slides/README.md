@@ -29,7 +29,7 @@ straight from a checkout. Images are referenced from the repository root (`../..
 | `js/deck.js` | reveal.js setup; starts/stops the animations with their slides |
 | `img/logos/*.svg`, `tools/convert_bmftr.sh`, `tools/dark_logos.js` | BMFTR logo converted from the EPS in the repo root; dark-mode BMFTR, TU Darmstadt and Prototype Fund logos (background dropped, black turned to ink, cropped). The other logos are used straight from the repo root |
 | `tools/export_pdf.js`, `export/slides-non-public-mockup.pdf` | Static PDF export (no animations, "Non-Public Mockup" watermark): the script writes one JPEG per slide, then `PIL` joins them into the PDF |
-| `tools/build_standalone_anims.py`, `export/tdr-animation.html`, `export/ets-animation.html` | The two animations as self-contained single-file pages (fonts and scripts inlined), no title or footer, step dots bottom right; Right/Space/click = next step, Left = back, F = full screen |
+| `tools/build_standalone_anims.py`, `export/tdr-animation.html`, `export/ets-animation.html` | The two animations as self-contained single-file pages in the 40C3 style guide colours with Fira Sans / Fira Code (fonts and scripts inlined), no title or footer, step dots bottom right; Right/Space/click = next step, Left = back, F = full screen |
 | `js/mesh-background.js`, `js/mesh/p14n2.js` | Animated security-mesh background of the title, chapter and Q&A slides, copied from `generated/mesh-designs/ypg-background` on branch `claude/project-thread-fuliw7` (only change: a `pixelRatio` option). Only the current slide's canvas animates; print and reduced-motion get a still frame |
 | `js/anim/*.js` | The TDR and ETS animations, ported from their stand-alone pages |
 

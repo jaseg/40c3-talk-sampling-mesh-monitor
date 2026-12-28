@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Builds the TDR and ETS animations as stand-alone, self-contained HTML "slides"
+in the 40C3 style guide colours (V1.4: key colours 0/A/B on a dark ground) with Fira Sans and Fira Code
 (no title, no footer, step dots bottom right), with fonts and scripts inlined:
 
     python3 tools/build_standalone_anims.py   # -> export/tdr-animation.html, export/ets-animation.html
@@ -10,8 +11,44 @@ import base64, pathlib, re
 
 HERE = pathlib.Path(__file__).resolve().parent.parent
 OUT = HERE / "export"
-FONTS = [("Inter", 400, "inter-latin-400-normal", None), ("Inter", 600, "inter-latin-600-normal", None),
-         ("Inter", 400, "inter-greek-400-normal", "U+0370-03FF"), ("Inter", 600, "inter-greek-600-normal", "U+0370-03FF")]
+FONTS = [("Fira Sans", 400, "fira-sans-latin-400-normal", None), ("Fira Sans", 600, "fira-sans-latin-600-normal", None),
+         ("Fira Sans", 400, "fira-sans-greek-400-normal", "U+0370-03FF"), ("Fira Sans", 600, "fira-sans-greek-600-normal", "U+0370-03FF"),
+         ("Fira Code", 400, "fira-code-latin-400-normal", None), ("Fira Code", 500, "fira-code-latin-500-normal", None),
+         ("Fira Code", 400, "fira-code-greek-400-normal", "U+0370-03FF")]
+
+# 40C3 style guide palette (sRGB): 0 #75B54B, 1 #13AEA3, 2 #999FCD, 3 #B78FBF, 4 #EB5D9D, 5 #EB6F83,
+# 6 #F28931, 7 #FAB93E, 8 #7EAE83, 9 #3B5831, 10 #B69D93, 11 #584744, A #DFEED5, B #031202.
+# Deck colour (as written in js/anim/*.js) -> 40C3 colour.
+RECOLOR = [
+    # page / stage
+    ("#15111d", "#031202"), ("#f1ecf8", "#DFEED5"), ("#efe9f7", "#DFEED5"),
+    # TDR drawing
+    ("#8f86a3", "#7EAE83"), ("#a59bb8", "#A9C49B"), ("#221c2e", "#0B2408"), ("#5b5070", "#3B5831"),
+    ("#1c3530", "#062A27"), ("#4f8a76", "#13AEA3"), ("#e8b48a", "#F28931"), ("#7a5038", "#8A4A1A"),
+    ("#6e4934", "#6B3812"), ("#1b1626", "#061A05"), ("#3a3150", "#3B5831"), ("#272033", "#0F260C"),
+    ("#2c2540", "#1C3A18"), ("#4a405f", "#3B5831"), ("#f8e3a1", "#FAB93E"),
+    ('"249,214,140"', '"250,185,62"'),     # stimulus: 7 yellow
+    ('"150,210,250"', '"19,174,163"'),     # reflections: 1 teal
+    ('"245,169,200"', '"235,93,157"'),     # strobe: 4 pink
+    ('"168,230,207"', '"117,181,75"'),     # trigger: 0 green
+    ("rgba(248,227,161,", "rgba(250,185,62,"), ("rgba(195,177,245,", "rgba(153,159,205,"),
+    ("rgba(230,236,242,", "rgba(223,238,213,"),
+    # ETS plot
+    ("#f5a9c8", "#EB5D9D"), ("#9fd3f5", "#13AEA3"), ("#2a2338", "#12290F"), ("#8e84a3", "#7EAE83"),
+    ("#3d3450", "#3B5831"),
+    # fonts: labels in Fira Sans, small print and the ETS plot in Fira Code
+    ('"12px Inter, sans-serif"', '"12px \'Fira Code\', monospace"'),
+    ('const FONT = "Inter, sans-serif"', 'const FONT = "\'Fira Code\', monospace"'),
+    ("Inter, sans-serif", "'Fira Sans', sans-serif"),
+]
+
+def recolor(js):
+    for a, b in RECOLOR:
+        js = js.replace(a, b)
+    targets = {b.lower() for _, b in RECOLOR}
+    left = [c for c in re.findall(r"#[0-9a-f]{6}\b|Inter", js) if c not in targets]
+    assert not left, f"unmapped deck colours/fonts left: {sorted(set(left))}"
+    return js
 
 def font_css():
     out = []
@@ -23,7 +60,11 @@ def font_css():
     return "\n".join(out)
 
 theme = (HERE / "css/theme.css").read_text()
-root_vars = re.search(r":root \{.*?\n\}", theme, re.S).group(0)
+root_vars = """:root {
+  --bg: #031202; --bg-raised: #0B2408; --ink: #DFEED5; --ink-soft: #A9C49B; --ink-dim: #7EAE83; --line: #3B5831;
+  --pink: #EB5D9D; --green: #75B54B;
+  --font-body: "Fira Sans", system-ui, sans-serif; --font-mono: "Fira Code", ui-monospace, monospace;
+}"""
 anim_css = re.findall(r"^\.anim[^\n]*\{[^}]*\}", theme, re.M)
 
 PAGE = """<!DOCTYPE html>
@@ -35,18 +76,20 @@ PAGE = """<!DOCTYPE html>
 <style>
 {fonts}
 {root}
-html, body {{ margin: 0; height: 100%; background: #09070d; overflow: hidden; }}
+html, body {{ margin: 0; height: 100%; background: #010801; overflow: hidden; }}
 body {{ font-family: var(--font-body); color: var(--ink); }}
 .stage {{ position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: 0 0;
-  background: radial-gradient(1200px 700px at 100% 0%, rgba(195,177,245,.07), transparent 60%),
-              radial-gradient(900px 600px at 0% 100%, rgba(245,169,200,.06), transparent 60%), var(--bg);
+  background: radial-gradient(1200px 700px at 100% 0%, rgba(117,181,75,.07), transparent 60%),
+              radial-gradient(900px 600px at 0% 100%, rgba(19,174,163,.05), transparent 60%), var(--bg);
   box-sizing: border-box; padding: 64px 120px 110px; }}
 {anim}
 .anim {{ height: 100%; }}
 .steps {{ position: absolute; right: 56px; bottom: 44px; display: flex; gap: 9px; }}
 .steps i {{ display: block; width: 14px; height: 14px; border-radius: 50%; box-sizing: border-box;
   border: 2.5px solid var(--ink-dim); }}
-.steps i.on {{ background: var(--lavender); border-color: var(--lavender); }}
+.steps i.on {{ background: var(--green); border-color: var(--green); }}
+.anim .anim-controls, .anim .anim-controls button {{ font-family: var(--font-mono); }}
+.anim .anim-controls input[type=range] {{ accent-color: var(--green); }}
 </style>
 </head>
 <body>
@@ -83,7 +126,7 @@ body {{ font-family: var(--font-body); color: var(--ink); }}
   }});
   stage.addEventListener("click", (e) => {{ if (!e.target.closest(".anim-controls")) go(1); }});
   addEventListener("resize", fit);
-  document.fonts.load("600 15px Inter").then(() => document.fonts.ready).then(() => {{
+  Promise.all(["600 15px 'Fira Sans'", "12px 'Fira Code'"].map((f) => document.fonts.load(f))).then(() => document.fonts.ready).then(() => {{
     anim = window.DeckAnimations[KIND](root, () => k);
     fit();
     if (KIND === "ets") anim.start(1); else anim.start();
@@ -107,7 +150,7 @@ OUT.mkdir(exist_ok=True)
 for kind, title, steps, controls, out in [
         ("tdr-realtime", "Time-Domain Reflectometry (animation)", 1, CONTROLS, "tdr-animation.html"),
         ("ets", "Equivalent-Time Sampling (animation)", 3, "", "ets-animation.html")]:
-    js = (HERE / "js/anim" / f"{kind}.js").read_text()
+    js = recolor((HERE / "js/anim" / f"{kind}.js").read_text())
     html = PAGE.format(title=title, fonts=font_css(), root=root_vars, anim="\n".join(anim_css),
                        kind=kind, steps=steps, controls=controls, js=js)
     (OUT / out).write_text(html)
